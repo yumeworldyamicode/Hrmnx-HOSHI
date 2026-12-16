@@ -1,7 +1,7 @@
 (() => {
  "use strict";
  const $=id=>document.getElementById(id),audio=$("audio-player"),canvas=$("waveform"),ctx=canvas.getContext("2d");
- let audioBuffer=null,audioContext=null,duration=60,pxPerSec=100,selected=null,tool="tap",notes=[],dragging=null,nextId=0,bpm=120,offset=0,difficulty="normal",subdivision=1;
+ let audioBuffer=null,audioContext=null,duration=60,pxPerSec=100,selected=null,tool="tap",notes=[],dragging=null,nextId=0,bpm=120,offset=0,difficulty="medium",subdivision=1;
  const lanes=[...document.querySelectorAll(".lane")],laneWrap=$("lanes"),ruler=$("timeline-ruler"),timeline=$("timeline-scroll");
  const labels={easy:"かんたん",normal:"ふつう",hard:"むずかしい"};
  const fmt=t=>{const m=Math.floor(t/60),s=(t%60).toFixed(3).padStart(6,"0");return String(m).padStart(2,"0")+":"+s;};
