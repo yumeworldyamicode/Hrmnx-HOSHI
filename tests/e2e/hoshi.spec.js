@@ -38,7 +38,7 @@ const supabaseStub = `
       difficulty,
       bpm: 120,
       lanes: 4,
-      notes: [{ lane: 0, time: 0.1, type: "tap" }]
+      notes: [{ lane: 0, time: 0, type: "tap" }]
     }
   }));
 
