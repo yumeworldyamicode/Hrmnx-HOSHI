@@ -147,6 +147,20 @@ test("home page loads with its stylesheet and navigation works", async ({ page }
   expect(pageErrors).toEqual([]);
 });
 
+test("home screen loads the supplied reference artwork at its intended aspect ratio", async ({ page }) => {
+  await page.goto(gamePath);
+  const artwork = page.locator(".home-reference-art");
+  await expect(artwork).toBeVisible();
+  await expect.poll(() => artwork.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+
+  const dimensions = await page.locator("#home-stage").evaluate(stage => ({
+    width: stage.getBoundingClientRect().width,
+    height: stage.getBoundingClientRect().height
+  }));
+  expect(dimensions.width / dimensions.height).toBeCloseTo(6791 / 3478, 2);
+  await page.screenshot({ path: "test-results/boku-no-hoshi-home-desktop.png", fullPage: true });
+});
+
 test("a player can start a chart, hit a note, and reach the results screen", async ({ page }) => {
   await page.goto(gamePath);
   await page.locator("#open-play").click();
