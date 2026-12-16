@@ -35,15 +35,32 @@
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
     const payload=await response.json();if(!payload.url)throw new Error("音源 URL がありません。");
-    stream={id:payload.stream_session_id,token:payload.stream_token,startedAt:Date.now(),listened:0,lastTime:null};streamRecorded=false;
+    stream={id:payload.stream_session_id,token:payload.stream_token,startedAt:Date.now(),listenedSeconds:0,lastMediaTime:null,lastWallTime:null};streamRecorded=false;
     audio=$("game-audio");if(!audio){audio=document.createElement("audio");audio.id="game-audio";audio.preload="auto";document.body.append(audio);}
-    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}return audio;
+    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiStreamTracking){audio.addEventListener("playing",markStreamProgressBaseline);["pause","waiting","seeking","seeked","ratechange"].forEach(type=>audio.addEventListener(type,resetStreamProgressBaseline));audio.addEventListener("timeupdate",updateStreamProgress);audio.dataset.hoshiStreamTracking="1";}if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}return audio;
   }
   async function logGamePlay(){
     try{const user=window.hoshiAuth?.user;await window.hoshiSupabase.from("hoshi_game_plays").insert({user_id:user?.id||null,oco_track_id:OCO_TRACK_ID,difficulty});}catch(error){console.debug("ゲームプレイ記録を保存できませんでした",error);}
   }
+  function markStreamProgressBaseline(){
+    if(!stream||!audio)return;
+    stream.lastMediaTime=audio.currentTime;stream.lastWallTime=performance.now();
+  }
+  function resetStreamProgressBaseline(){
+    if(!stream)return;
+    stream.lastMediaTime=null;stream.lastWallTime=null;
+  }
+  function updateStreamProgress(){
+    if(!stream||!audio||audio.paused||audio.seeking){resetStreamProgressBaseline();return;}
+    const now=performance.now(),mediaTime=audio.currentTime,rate=Math.max(.25,Number(audio.playbackRate)||1);
+    if(stream.lastMediaTime!==null&&stream.lastWallTime!==null){
+      const elapsed=Math.max(0,(now-stream.lastWallTime)/1000),mediaDelta=mediaTime-stream.lastMediaTime;
+      if(elapsed>0&&mediaDelta>0&&mediaDelta<=elapsed*rate+.35)stream.listenedSeconds+=Math.min(elapsed,mediaDelta/rate);
+    }
+    stream.lastMediaTime=mediaTime;stream.lastWallTime=now;
+  }
   async function recordOfficialStream(){
-    if(!stream||streamRecorded||!audio||audio.paused||audio.currentTime<30||Date.now()-stream.startedAt<30000)return;
+    if(!stream||streamRecorded||!audio||audio.paused||stream.listenedSeconds<30||Date.now()-stream.startedAt<30000)return;
     const now=Date.now();if(now-lastRecordTry<5000)return;lastRecordTry=now;
     try{const response=await fetch(OCO_RECORD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({stream_session_id:stream.id,stream_token:stream.token})});if(!response.ok)return;const data=await response.json();if(data.counted||data.reason==="already_counted")streamRecorded=true;}catch(error){console.debug("Clear stream count will retry",error);}
   }
