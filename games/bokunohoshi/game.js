@@ -50,7 +50,7 @@
   function resetRun(){
     cancelAnimationFrame(raf);running=false;score=0;combo=0;maxCombo=0;hits=0;judged=0;holdActive=null;
     notes=(chart?.notes||[]).map((n,i)=>({...n,id:n.id||"n"+i,done:false,hit:false}));
-    $("score").textContent=fmtScore(0);$("combo").textContent="0";$("accuracy").textContent="—";$("judgement").textContent="READY";
+    $("score").textContent=fmtScore(0);$("combo").textContent="0";$("accuracy").textContent="—";$("judgement").textContent="準備完了";
     field.querySelectorAll(".note").forEach(el=>el.remove());
   }
   async function startGame(customChart){
@@ -83,7 +83,7 @@
     if(!holdActive||holdActive.lane!==lane)return;
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     const n=holdActive.note,required=Math.max(.15,Number(n.duration)||0);
-    if(t-holdActive.started>=required*.72){n.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;$("judgement").textContent="PERFECT";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
+    if(t-holdActive.started>=required*.72){n.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;$("judgement").textContent="パーフェクト";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
     else{n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
     holdActive=null;updateStats();
   }
@@ -95,7 +95,7 @@
       if(n.type==="hold"&&n.hit){if(holdActive?.note===n&&t-holdActive.started>=Math.max(.15,Number(n.duration)||0))releaseHold(n.lane);return;}
       const y=field.clientHeight-60-(n.time-t)*310;
       if(y<-32)return;
-      if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="MISS";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
+      if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
       let el=field.querySelector('[data-note="'+n.id+'"]');
       if(!el){el=document.createElement("div");el.className="note "+n.type;el.dataset.note=n.id;field.append(el);}
       el.style.left=((n.lane+.5)*25)+"%";el.style.top=y+"px";
