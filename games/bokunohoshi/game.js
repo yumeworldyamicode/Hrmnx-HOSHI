@@ -53,17 +53,17 @@
     const payload=await response.json();if(!payload.url)throw new Error("音源 URL がありません。");
     stream={id:payload.stream_session_id,token:payload.stream_token,listened:0,lastTime:null};streamRecorded=false;
     audio=$("game-audio");if(!audio){audio=document.createElement("audio");audio.id="game-audio";audio.preload="auto";document.body.append(audio);}
-    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}if(!audio.dataset.hoshiPause){audio.addEventListener("pause",()=>{if(stream)stream.lastTime=null;});audio.dataset.hoshiPause="1";}return audio;
+    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}if(!audio.dataset.hoshiPause){audio.addEventListener("pause",()=>{if(stream)stream.lastTime=null;});audio.dataset.hoshiPause="1";}if(!audio.dataset.hoshiSeeking){["seeking","seeked"].forEach(eventName=>audio.addEventListener(eventName,()=>{if(stream)stream.lastTime=null;}));audio.dataset.hoshiSeeking="1";}return audio;
   }
   async function logGamePlay(){
     try{const user=window.hoshiAuth?.user;await window.hoshiSupabase.from("hoshi_game_plays").insert({user_id:user?.id||null,oco_track_id:OCO_TRACK_ID,difficulty});}catch(error){console.debug("ゲームプレイ記録を保存できませんでした",error);}
   }
   async function recordOfficialStream(){
     if(!stream||streamRecorded||!audio||audio.paused)return;
-    const now=Date.now(),last=stream.lastTime;stream.lastTime=now;
-    if(last!==null){const delta=(now-last)/1000;if(delta>0&&delta<15)stream.listened=(stream.listened||0)+delta;}
-    if((stream.listened||0)<30)return;
-    if(now-lastRecordTry<5000)return;lastRecordTry=now;
+    const current=Number(audio.currentTime)||0,last=stream.lastTime;stream.lastTime=current;
+    if(last!==null){const delta=current-last;if(delta>0&&delta<.5)stream.listened=(stream.listened||0)+delta;}
+    if((stream.listened||0)<30||current<30)return;
+    const now=Date.now();if(now-lastRecordTry<5000)return;lastRecordTry=now;
     try{const response=await fetch(OCO_RECORD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({stream_session_id:stream.id,stream_token:stream.token})});if(!response.ok)return;const data=await response.json();if(data.counted||data.reason==="already_counted")streamRecorded=true;}catch(error){console.debug("Clear stream count will retry",error);}
   }
   function resetRun(){
