@@ -1,6 +1,6 @@
 (() => {
  "use strict";
- const $=id=>document.getElementById(id),labels={easy:"かんたん",normal:"ふつう",hard:"むずかしい"};let current="easy";
+ const $=id=>document.getElementById(id),labels={easy:"かんたん",medium:"ふつう",hard:"むずかしい"};let current="easy";
  function render(rows){
   const root=$("leaderboard-list");root.replaceChildren();
   if(!rows.length){const p=document.createElement("p");p.className="ranking-empty";p.textContent="まだスコアがありません。最初のプレイヤーになろう！";root.append(p);return;}
