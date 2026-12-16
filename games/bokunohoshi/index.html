@@ -27,7 +27,7 @@
     <section class="view active" id="home-view">
       <div class="welcome-layout">
         <div class="welcome-copy">
-          <p class="tiny-kicker">HOSHI OFFICIAL RHYTHM GAME</p>
+          <p class="tiny-kicker">HOSHI 公式リズムゲーム</p>
           <h1>ようこそ、<span id="player-name">星の旅人</span>さん</h1>
           <p class="welcome-lead">音に合わせて、星をつかもう。</p>
           <p class="welcome-sub">HOSHIの楽曲をプレイして、自分だけのスコアを残そう。</p>
@@ -35,17 +35,17 @@
             <button class="big-pill primary-pill" id="open-play">プレイ <span aria-hidden="true">☆</span></button>
             <a class="big-pill" href="./leaderboard.html">ランキング <span aria-hidden="true">☆</span></a>
           </div>
-          <div class="welcome-foot"><span>HOSHI</span><i></i><span>HOSHI</span><i></i><span>OCO DISTRIBUTION</span></div>
+          <div class="welcome-foot"><span>HOSHI</span><i></i><span>HOSHI</span><i></i><span>OCO 配信</span></div>
         </div>
         <div class="hero-emblem" aria-label="星のモチーフ">
           <div class="emblem-orbit orbit-one"></div><div class="emblem-orbit orbit-two"></div>
           <div class="emblem-glow"></div><div class="emblem-star">☆</div>
-          <span class="emblem-caption caption-top">HOSHI / 001</span><span class="emblem-caption caption-bottom">YOUR STAR, YOUR RHYTHM</span>
+          <span class="emblem-caption caption-top">HOSHI / 001</span><span class="emblem-caption caption-bottom">あなたの星、あなたのリズム</span>
           <span class="emblem-spark spark-one">✧</span><span class="emblem-spark spark-two">✦</span>
         </div>
       </div>
       <section class="song-panel">
-        <div class="section-title"><div><p class="tiny-kicker">SONG SELECT</p><h2>楽曲を選ぶ</h2></div><span class="soft-label">全１曲</span></div>
+        <div class="section-title"><div><p class="tiny-kicker">楽曲選択</p><h2>楽曲を選ぶ</h2></div><span class="soft-label">全１曲</span></div>
         <button class="song-card" id="song-card">
           <span class="song-art"><span>☆</span><small>HOSHI</small></span>
           <span class="song-copy"><small>HOSHI · OCO</small><strong>HOSHI</strong><span>HOSHI のオリジナル楽曲</span></span>
@@ -58,9 +58,9 @@
     <section class="view" id="difficulty-view">
       <div class="page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">HOSHI</p><h1>難易度を選ぼう</h1><p>自分に合った譜面を選んでね。</p></div>
       <div class="difficulty-grid">
-        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-number">01</span><strong>かんたん</strong><small>EASY</small><span class="difficulty-arrow">☆</span></button>
-        <button class="difficulty-card normal" data-difficulty="normal"><span class="difficulty-number">02</span><strong>ふつう</strong><small>NORMAL</small><span class="difficulty-arrow">☆</span></button>
-        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-number">03</span><strong>むずかしい</strong><small>HARD</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-number">01</span><strong>かんたん</strong><small>初級</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card normal" data-difficulty="normal"><span class="difficulty-number">02</span><strong>ふつう</strong><small>中級</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-number">03</span><strong>むずかしい</strong><small>上級</small><span class="difficulty-arrow">☆</span></button>
       </div>
       <p class="page-note" id="difficulty-state">譜面を読み込んでいます。</p>
     </section>
@@ -80,20 +80,20 @@
 
     <section class="view result-view" id="result-view">
       <div class="result-card">
-        <p class="tiny-kicker">PLAY RESULT</p><h1>プレイ結果</h1>
+        <p class="tiny-kicker">プレイ結果</p><h1>プレイ結果</h1>
         <div class="result-score"><small>スコア</small><strong id="result-score">0000000</strong></div>
         <div class="result-stats"><div><small>判定精度</small><strong id="result-accuracy">0.0%</strong></div><div><small>最大コンボ</small><strong id="result-combo">0</strong></div><div><small>ランク</small><strong id="result-rank">—</strong></div></div>
         <p class="result-save" id="result-save">スコアを保存しています。</p>
-        <div class="clear-invite"><div><p class="tiny-kicker">LISTEN ON CLEAR</p><h2>HOSHI をプレイリストに追加する？</h2><p>Clear で HOSHI を自分のプレイリストに追加できます。</p></div><a class="big-pill primary-pill" href="https://clear.hrmnx.site/detail.html?kind=oco-release&id=e8e664ac-0f6b-445e-8e29-489309699221" target="_blank" rel="noopener">Clear で追加する ☆</a></div>
+        <div class="clear-invite"><div><p class="tiny-kicker">CLEAR で聴く</p><h2>HOSHI をプレイリストに追加する？</h2><p>Clear で HOSHI を自分のプレイリストに追加できます。</p></div><a class="big-pill primary-pill" href="https://clear.hrmnx.site/detail.html?kind=oco-release&id=e8e664ac-0f6b-445e-8e29-489309699221" target="_blank" rel="noopener">Clear で追加する ☆</a></div>
         <div class="result-actions"><button class="big-pill" id="retry-game">もう一度プレイ</button><a class="big-pill" href="./leaderboard.html">ランキングを見る</a><button class="back-link" id="result-home">ホームへ戻る</button></div>
       </div>
     </section>
 
     <section class="view" id="editor-view">
-      <div class="page-heading editor-page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">NEMAWASHI STAFF ONLY</p><h1>譜面エディター</h1><p>HOSHI の３つの難易度の譜面を作成・編集できます。</p></div>
+      <div class="page-heading editor-page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">Nemawashi 従業員専用</p><h1>譜面エディター</h1><p>HOSHI の３つの難易度の譜面を作成・編集できます。</p></div>
       <div class="editor-toolbar">
         <label class="file-button">音源を読み込む<input id="audio-file" type="file" accept="audio/*"></label>
-        <button id="play-audio" class="soft-button" disabled>▶ 試聴</button><button id="stop-audio" class="soft-button" disabled>■ 停止</button>
+        <button id="load-oco-audio" class="soft-button">Clear の公式音源</button><button id="play-audio" class="soft-button" disabled>▶ 試聴</button><button id="stop-audio" class="soft-button" disabled>■ 停止</button>
         <span id="audio-name">音源が選択されていません</span>
         <button id="save-chart" class="big-pill primary-pill">譜面を保存する</button>
       </div>
