@@ -1,126 +1,140 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090b18">
-  <meta name="description" content="boku no hoshi — a HOSHI rhythm game.">
-  <title>boku no hoshi — HOSHI</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta name="theme-color" content="#f3c3f3">
+  <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
+  <title>☆ 僕の星 ☆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="star-field" aria-hidden="true"><span>☆</span><span>✦</span><span>✧</span><span>☆</span><span>✦</span><span>✧</span></div>
   <header class="topbar">
-    <a class="wordmark" href="#home" aria-label="boku no hoshi home"><span class="star-mark">✦</span><span>boku no <b>hoshi</b></span></a>
-    <nav aria-label="Main navigation">
-      <button class="nav-button active" data-view="home">Home</button>
-      <button class="nav-button" data-view="editor">Chart maker</button>
+    <a class="wordmark" href="./index.html" aria-label="僕の星 ホーム"><span class="wordmark-star">☆</span><span>僕の星</span><span class="wordmark-star">☆</span></a>
+    <nav class="topnav" aria-label="メインメニュー">
+      <button class="nav-link active" data-view="home-view">ホーム</button>
+      <a class="nav-link" href="./leaderboard.html">ランキング</a>
+      <button class="nav-link staff-only" id="editor-nav" data-view="editor-view" hidden>譜面エディター</button>
     </nav>
-    <span class="top-tag">HOSHI PROJECT</span>
+    <div class="account-area"><span id="welcome-name">ようこそ！</span><button id="account-button" class="account-button">ログイン</button></div>
   </header>
 
-  <main>
-    <section id="home-view" class="view active">
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> A RHYTHM GAME BY HRMNX</p>
-          <h1>Find your<br><span>own star.</span></h1>
-          <p class="hero-description">A rhythm journey built around the music of HOSHI. Listen closely, find the beat, and let every note shine.</p>
-          <div class="hero-actions">
-            <button id="open-song" class="primary-button">Play HOSHI <span>↗</span></button>
-            <button class="secondary-button" data-view="editor">Open chart maker</button>
+  <main class="site-main">
+    <section class="view active" id="home-view">
+      <div class="welcome-layout">
+        <div class="welcome-copy">
+          <p class="tiny-kicker">HOSHI OFFICIAL RHYTHM GAME</p>
+          <h1>ようこそ、<span id="player-name">星の旅人</span>さん</h1>
+          <p class="welcome-lead">音に合わせて、星をつかもう。</p>
+          <p class="welcome-sub">HOSHIの楽曲をプレイして、自分だけのスコアを残そう。</p>
+          <div class="home-actions">
+            <button class="big-pill primary-pill" id="open-play">プレイ <span aria-hidden="true">☆</span></button>
+            <a class="big-pill" href="./leaderboard.html">ランキング <span aria-hidden="true">☆</span></a>
           </div>
-          <div class="hero-meta"><span>01</span><i></i><span>HOSHI — HOSHI</span><i></i><span>OCO DISTRIBUTION</span></div>
+          <div class="welcome-foot"><span>HOSHI</span><i></i><span>HOSHI</span><i></i><span>OCO DISTRIBUTION</span></div>
         </div>
-        <div class="hero-art" aria-label="Abstract star artwork">
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-          <div class="star-core">✦</div><div class="star-glow"></div>
-          <span class="art-label art-label-top">HOSHI / 001</span><span class="art-label art-label-bottom">YOUR LIGHT, YOUR RHYTHM</span>
-          <span class="spark spark-a">✧</span><span class="spark spark-b">✦</span><span class="spark spark-c">·</span>
+        <div class="hero-emblem" aria-label="星のモチーフ">
+          <div class="emblem-orbit orbit-one"></div><div class="emblem-orbit orbit-two"></div>
+          <div class="emblem-glow"></div><div class="emblem-star">☆</div>
+          <span class="emblem-caption caption-top">HOSHI / 001</span><span class="emblem-caption caption-bottom">YOUR STAR, YOUR RHYTHM</span>
+          <span class="emblem-spark spark-one">✧</span><span class="emblem-spark spark-two">✦</span>
         </div>
       </div>
-      <section class="song-section">
-        <div class="section-heading"><div><p class="eyebrow">SELECT A SONG</p><h2>Music select</h2></div><span class="muted">SOLO / 01 TRACK</span></div>
-        <button id="song-card" class="song-card">
-          <span class="song-cover"><span>✦</span><small>HOSHI</small></span>
-          <span class="song-info"><small>HOSHI · OCO</small><strong>HOSHI</strong><span>Original song · Solo</span></span>
-          <span class="song-status">CHART IN PROGRESS</span><span class="song-arrow">↗</span>
+      <section class="song-panel">
+        <div class="section-title"><div><p class="tiny-kicker">SONG SELECT</p><h2>楽曲を選ぶ</h2></div><span class="soft-label">全１曲</span></div>
+        <button class="song-card" id="song-card">
+          <span class="song-art"><span>☆</span><small>HOSHI</small></span>
+          <span class="song-copy"><small>HOSHI · OCO</small><strong>HOSHI</strong><span>HOSHI のオリジナル楽曲</span></span>
+          <span class="song-playmark">プレイする　›</span>
         </button>
-        <p class="footnote">The official recording will be connected after its OCO release. For now, you can test the game with an audio file in the chart maker.</p>
+        <p class="song-note">楽曲は OCO を通じて Clear から配信されています。</p>
       </section>
     </section>
 
-    <section id="game-view" class="view">
-      <div class="game-header"><button class="text-button" data-view="home">← Music select</button><div><span class="eyebrow">HOSHI · HOSHI</span><h2>HOSHI</h2></div><span class="difficulty-pill" id="game-difficulty">NORMAL</span></div>
-      <div class="game-shell">
-        <div class="game-stats"><div><small>SCORE</small><strong id="score">0000000</strong></div><div><small>COMBO</small><strong id="combo">0</strong></div><div><small>ACCURACY</small><strong id="accuracy">—</strong></div></div>
-        <div class="playfield" id="playfield">
-          <div class="lane-guides"><i></i><i></i><i></i><i></i></div>
-          <div class="hit-line"></div>
-          <div class="judgement" id="judgement">READY?</div>
-          <div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div>
-        </div>
-        <div class="game-controls"><button id="start-game" class="primary-button">Start game</button><span>Use D · F · J · K or tap the lanes</span><button id="exit-game" class="text-button" data-view="home">Exit</button></div>
+    <section class="view" id="difficulty-view">
+      <div class="page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">HOSHI</p><h1>難易度を選ぼう</h1><p>自分に合った譜面を選んでね。</p></div>
+      <div class="difficulty-grid">
+        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-number">01</span><strong>かんたん</strong><small>EASY</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card normal" data-difficulty="normal"><span class="difficulty-number">02</span><strong>ふつう</strong><small>NORMAL</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-number">03</span><strong>むずかしい</strong><small>HARD</small><span class="difficulty-arrow">☆</span></button>
       </div>
-      <p class="game-hint">This is a chart preview build. Timing, score and judgement are active; your own chart can be authored in Chart maker.</p>
+      <p class="page-note" id="difficulty-state">譜面を読み込んでいます。</p>
     </section>
 
-    <section id="editor-view" class="view">
-      <div class="editor-heading"><div><p class="eyebrow">CREATION STUDIO</p><h1>Chart <span>maker.</span></h1><p>Build the rhythm map for HOSHI, then test it in the game.</p></div><button class="secondary-button" data-view="home">← Back home</button></div>
+    <section class="view" id="game-view">
+      <div class="game-topbar"><button class="back-link" id="game-back">← 難易度選択へ</button><div class="game-song-title"><span>HOSHI</span><strong id="game-difficulty">ふつう</strong></div><span id="game-state-label">準備中</span></div>
+      <div class="game-shell">
+        <div class="game-stats"><div><small>スコア</small><strong id="score">0000000</strong></div><div><small>コンボ</small><strong id="combo">0</strong></div><div><small>精度</small><strong id="accuracy">—</strong></div></div>
+        <div class="playfield" id="playfield">
+          <div class="lane-guides"><i></i><i></i><i></i><i></i></div>
+          <div class="hit-line"></div><div class="judgement" id="judgement">READY</div>
+          <div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div>
+        </div>
+        <div class="game-controls"><button class="big-pill primary-pill" id="start-game">スタート</button><span>Ｄ・Ｆ・Ｊ・Ｋ キー または レーンをタップ</span><button class="back-link" id="quit-game">やめる</button></div>
+      </div>
+    </section>
+
+    <section class="view result-view" id="result-view">
+      <div class="result-card">
+        <p class="tiny-kicker">PLAY RESULT</p><h1>プレイ結果</h1>
+        <div class="result-score"><small>スコア</small><strong id="result-score">0000000</strong></div>
+        <div class="result-stats"><div><small>判定精度</small><strong id="result-accuracy">0.0%</strong></div><div><small>最大コンボ</small><strong id="result-combo">0</strong></div><div><small>ランク</small><strong id="result-rank">—</strong></div></div>
+        <p class="result-save" id="result-save">スコアを保存しています。</p>
+        <div class="clear-invite"><div><p class="tiny-kicker">LISTEN ON CLEAR</p><h2>HOSHI をプレイリストに追加する？</h2><p>Clear で HOSHI を自分のプレイリストに追加できます。</p></div><a class="big-pill primary-pill" href="https://clear.hrmnx.site/detail.html?kind=oco-release&id=e8e664ac-0f6b-445e-8e29-489309699221" target="_blank" rel="noopener">Clear で追加する ☆</a></div>
+        <div class="result-actions"><button class="big-pill" id="retry-game">もう一度プレイ</button><a class="big-pill" href="./leaderboard.html">ランキングを見る</a><button class="back-link" id="result-home">ホームへ戻る</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="editor-view">
+      <div class="page-heading editor-page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">NEMAWASHI STAFF ONLY</p><h1>譜面エディター</h1><p>HOSHI の３つの難易度の譜面を作成・編集できます。</p></div>
       <div class="editor-toolbar">
-        <label class="file-button">Import audio<input id="audio-file" type="file" accept="audio/*"></label>
-        <button id="play-audio" class="secondary-button" disabled>▶ Preview audio</button>
-        <button id="stop-audio" class="secondary-button" disabled>■ Stop</button>
-        <span id="audio-name" class="audio-name">No audio loaded</span>
+        <label class="file-button">音源を読み込む<input id="audio-file" type="file" accept="audio/*"></label>
+        <button id="play-audio" class="soft-button" disabled>▶ 試聴</button><button id="stop-audio" class="soft-button" disabled>■ 停止</button>
+        <span id="audio-name">音源が選択されていません</span>
+        <button id="save-chart" class="big-pill primary-pill">譜面を保存する</button>
       </div>
       <audio id="audio-player" preload="metadata"></audio>
-      <div class="editor-grid">
+      <div class="editor-layout">
         <aside class="editor-sidebar">
-          <div class="panel"><h3>Chart settings</h3>
-            <label>Difficulty<select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option><option>Master</option></select></label>
-            <div class="field-pair"><label>BPM<input id="bpm" type="number" min="1" max="400" value="120"></label><label>Offset (ms)<input id="offset" type="number" value="0" step="1"></label></div>
-            <label>Grid subdivision<select id="subdivision"><option value="1">1/4 · Beat</option><option value="2">1/8</option><option value="3">1/12</option><option value="4">1/16</option></select></label>
-            <label>Preview speed<select id="speed"><option value="1">1.0×</option><option value=".75">0.75×</option><option value=".5">0.5×</option></select></label>
+          <div class="editor-card"><h3>譜面の設定</h3>
+            <label>難易度<select id="difficulty"><option value="easy">かんたん</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select></label>
+            <div class="field-pair"><label>BPM<input id="bpm" type="number" min="1" max="400" value="120"></label><label>オフセット (ms)<input id="offset" type="number" value="0" step="1"></label></div>
+            <label>グリッド<select id="subdivision"><option value="1">４分音符</option><option value="2">８分音符</option><option value="3">12分割</option><option value="4">16分音符</option></select></label>
           </div>
-          <div class="panel"><h3>Note tool</h3>
+          <div class="editor-card"><h3>ノーツの種類</h3>
             <div class="tool-grid" id="note-tools">
-              <button class="tool active" data-tool="tap"><span class="note-icon tap"></span>Tap</button>
-              <button class="tool" data-tool="hold"><span class="note-icon hold"></span>Hold</button>
-              <button class="tool" data-tool="flick"><span class="note-icon flick"></span>Flick</button>
-              <button class="tool" data-tool="left"><span class="note-icon left"></span>← Flick</button>
-              <button class="tool" data-tool="right"><span class="note-icon right"></span>→ Flick</button>
-              <button class="tool" data-tool="select"><span class="note-icon select"></span>Select</button>
+              <button class="tool active" data-tool="tap">タップ</button><button class="tool" data-tool="hold">ホールド</button>
+              <button class="tool" data-tool="flick">フリック</button><button class="tool" data-tool="left">左フリック</button>
+              <button class="tool" data-tool="right">右フリック</button><button class="tool" data-tool="select">選択</button>
             </div>
-            <label>Hold length (beats)<input id="hold-length" type="number" min=".25" max="32" step=".25" value="2"></label>
-            <p class="field-help">Choose a tool, then click a lane on the timeline to place a note. Select a note to move or delete it.</p>
-            <button id="delete-note" class="danger-button" disabled>Delete selected note</button>
+            <label>ホールドの長さ (拍)<input id="hold-length" type="number" min=".25" max="32" step=".25" value="2"></label>
+            <button id="delete-note" class="danger-button" disabled>選択したノーツを削除</button>
           </div>
-          <div class="panel"><h3>Chart actions</h3>
-            <button id="new-chart" class="wide-button">New chart</button>
-            <button id="export-chart" class="wide-button primary-button">Export chart JSON</button>
-            <label class="file-button wide-file">Import chart JSON<input id="chart-file" type="file" accept=".json,application/json"></label>
-            <button id="test-chart" class="wide-button">Test this chart ↗</button>
+          <div class="editor-card"><h3>譜面の操作</h3>
+            <button id="new-chart" class="wide-button">譜面を新規作成</button>
+            <button id="export-chart" class="wide-button">JSON を書き出す</button>
+            <label class="file-button wide-file">JSON を読み込む<input id="chart-file" type="file" accept=".json,application/json"></label>
+            <button id="test-chart" class="wide-button">この譜面をテスト</button>
           </div>
         </aside>
         <div class="editor-main">
-          <div class="panel waveform-panel"><div class="panel-title"><div><h3>Audio waveform</h3><span id="current-time">00:00.000</span></div><span class="muted">CLICK TO SEEK</span></div><canvas id="waveform" height="112"></canvas></div>
-          <div class="panel timeline-panel">
-            <div class="timeline-top"><div><h3>Note timeline</h3><span class="muted">4 LANES</span></div><div class="timeline-actions"><button id="zoom-out">−</button><span id="zoom-label">10s view</span><button id="zoom-in">+</button></div></div>
-            <div class="timeline-scroll" id="timeline-scroll">
-              <div class="timeline-ruler" id="timeline-ruler"></div>
-              <div class="timeline-content" id="timeline-content">
-                <div class="lane-labels"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-                <div class="lanes" id="lanes"><div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="playhead" id="playhead"></div></div>
-              </div>
-            </div>
-            <div class="timeline-footer"><span id="note-count">0 notes</span><span>Click / drag to place · Scroll horizontally</span></div>
+          <div class="editor-card waveform-card"><div class="panel-heading"><h3>オーディオ波形</h3><span id="current-time">00:00.000</span></div><canvas id="waveform" height="112"></canvas></div>
+          <div class="editor-card timeline-card">
+            <div class="panel-heading"><h3>ノーツタイムライン</h3><div class="timeline-actions"><button id="zoom-out">−</button><span id="zoom-label">10秒表示</span><button id="zoom-in">＋</button></div></div>
+            <div class="timeline-scroll" id="timeline-scroll"><div class="timeline-ruler" id="timeline-ruler"></div><div class="timeline-content" id="timeline-content"><div class="lane-labels"><span>１</span><span>２</span><span>３</span><span>４</span></div><div class="lanes" id="lanes"><div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="playhead" id="playhead"></div></div></div></div>
+            <div class="timeline-footer"><span id="note-count">０ ノーツ</span><span>タイムラインをクリックして配置</span></div>
           </div>
-          <div class="panel selected-panel"><h3>Selected note</h3><div id="selected-details" class="muted">No note selected. Choose a tool and click the timeline to add notes.</div></div>
+          <div class="editor-card"><h3>選択中のノーツ</h3><div id="selected-details" class="empty-note">ノーツを選択してください。</div></div>
         </div>
       </div>
+      <p class="staff-notice" id="staff-notice">譜面の編集には Nemawashi の従業員アカウントが必要です。</p>
     </section>
   </main>
-  <footer><span>boku no hoshi</span><span>HOSHI PROJECT · HRMNX ENTERTAINMENT</span></footer>
-  <script src="./game.js" defer></script><script src="./chart-editor.js" defer></script>
-</body>
-</html>
+  <footer class="site-footer"><span>☆ 僕の星 ☆</span><span>HOSHI · OCO DISTRIBUTION</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
+  <script src="./hoshi-auth.js?v=1"></script><script src="./game.js?v=2" defer></script><script src="./chart-editor.js?v=2" defer></script>
+</body></html>
