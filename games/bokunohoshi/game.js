@@ -26,7 +26,7 @@
       if(kind==="spark"){const overtone=ctx.createOscillator(),og=ctx.createGain();overtone.type="sine";overtone.frequency.setValueAtTime(1900,now+.025);og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(.022,now+.03);og.gain.exponentialRampToValueAtTime(.0001,now+.22);overtone.connect(og);og.connect(ctx.destination);overtone.start(now);overtone.stop(now+.23);}
     }catch(error){console.debug("UI sound unavailable",error);}
   }
-  document.addEventListener("click",event=>{const target=event.target.closest("button,a,[role=button]");if(target&&!target.disabled&&!target.hasAttribute("data-no-sound"))playUiSound("pop");},true);
+  document.addEventListener("click",event=>{const target=event.target.closest("button,a,[role=button]");if(target&&!target.disabled&&!target.hasAttribute("data-no-sound")){playUiSound("pop");window.setTimeout(()=>playUiSound("spark"),55);}},true);
   function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
   async function loadCharts(){
