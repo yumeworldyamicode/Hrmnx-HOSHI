@@ -54,6 +54,7 @@
     field.querySelectorAll(".note").forEach(el=>el.remove());
   }
   async function startGame(customChart){
+    if(customChart?.difficulty){difficulty=customChart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}
     chart=customChart||charts[difficulty];
     if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="この難易度の譜面はまだありません";return;}
     resetRun();$("start-game").disabled=true;$("game-state-label").textContent="音源を読み込んでいます";
@@ -138,7 +139,7 @@
   $("result-home").addEventListener("click",()=>{showView("home-view");});
   $("account-button").addEventListener("click",async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");});
   document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-  window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;showView("game-view");$("start-game").disabled=false;startGame(chart);});
+  window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;if(chart?.difficulty){difficulty=chart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}showView("game-view");$("start-game").disabled=false;startGame(chart);});
   window.hoshiShowView=showView;window.hoshiStartGame=startGame;window.hoshiLoadCharts=loadCharts;
   window.hoshiAuthReady.then(()=>{refreshWelcome();loadCharts();});
 })();
