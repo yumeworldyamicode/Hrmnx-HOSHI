@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b18">
+  <meta name="description" content="boku no hoshi — a HOSHI rhythm game.">
+  <title>boku no hoshi — HOSHI</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="wordmark" href="#home" aria-label="boku no hoshi home"><span class="star-mark">✦</span><span>boku no <b>hoshi</b></span></a>
+    <nav aria-label="Main navigation">
+      <button class="nav-button active" data-view="home">Home</button>
+      <button class="nav-button" data-view="editor">Chart maker</button>
+    </nav>
+    <span class="top-tag">HOSHI PROJECT</span>
+  </header>
+
+  <main>
+    <section id="home-view" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> A RHYTHM GAME BY HRMNX</p>
+          <h1>Find your<br><span>own star.</span></h1>
+          <p class="hero-description">A rhythm journey built around the music of HOSHI. Listen closely, find the beat, and let every note shine.</p>
+          <div class="hero-actions">
+            <button id="open-song" class="primary-button">Play HOSHI <span>↗</span></button>
+            <button class="secondary-button" data-view="editor">Open chart maker</button>
+          </div>
+          <div class="hero-meta"><span>01</span><i></i><span>HOSHI — HOSHI</span><i></i><span>OCO DISTRIBUTION</span></div>
+        </div>
+        <div class="hero-art" aria-label="Abstract star artwork">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <div class="star-core">✦</div><div class="star-glow"></div>
+          <span class="art-label art-label-top">HOSHI / 001</span><span class="art-label art-label-bottom">YOUR LIGHT, YOUR RHYTHM</span>
+          <span class="spark spark-a">✧</span><span class="spark spark-b">✦</span><span class="spark spark-c">·</span>
+        </div>
+      </div>
+      <section class="song-section">
+        <div class="section-heading"><div><p class="eyebrow">SELECT A SONG</p><h2>Music select</h2></div><span class="muted">SOLO / 01 TRACK</span></div>
+        <button id="song-card" class="song-card">
+          <span class="song-cover"><span>✦</span><small>HOSHI</small></span>
+          <span class="song-info"><small>HOSHI · OCO</small><strong>HOSHI</strong><span>Original song · Solo</span></span>
+          <span class="song-status">CHART IN PROGRESS</span><span class="song-arrow">↗</span>
+        </button>
+        <p class="footnote">The official recording will be connected after its OCO release. For now, you can test the game with an audio file in the chart maker.</p>
+      </section>
+    </section>
+
+    <section id="game-view" class="view">
+      <div class="game-header"><button class="text-button" data-view="home">← Music select</button><div><span class="eyebrow">HOSHI · HOSHI</span><h2>HOSHI</h2></div><span class="difficulty-pill" id="game-difficulty">NORMAL</span></div>
+      <div class="game-shell">
+        <div class="game-stats"><div><small>SCORE</small><strong id="score">0000000</strong></div><div><small>COMBO</small><strong id="combo">0</strong></div><div><small>ACCURACY</small><strong id="accuracy">—</strong></div></div>
+        <div class="playfield" id="playfield">
+          <div class="lane-guides"><i></i><i></i><i></i><i></i></div>
+          <div class="hit-line"></div>
+          <div class="judgement" id="judgement">READY?</div>
+          <div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div>
+        </div>
+        <div class="game-controls"><button id="start-game" class="primary-button">Start game</button><span>Use D · F · J · K or tap the lanes</span><button id="exit-game" class="text-button" data-view="home">Exit</button></div>
+      </div>
+      <p class="game-hint">This is a chart preview build. Timing, score and judgement are active; your own chart can be authored in Chart maker.</p>
+    </section>
+
+    <section id="editor-view" class="view">
+      <div class="editor-heading"><div><p class="eyebrow">CREATION STUDIO</p><h1>Chart <span>maker.</span></h1><p>Build the rhythm map for HOSHI, then test it in the game.</p></div><button class="secondary-button" data-view="home">← Back home</button></div>
+      <div class="editor-toolbar">
+        <label class="file-button">Import audio<input id="audio-file" type="file" accept="audio/*"></label>
+        <button id="play-audio" class="secondary-button" disabled>▶ Preview audio</button>
+        <button id="stop-audio" class="secondary-button" disabled>■ Stop</button>
+        <span id="audio-name" class="audio-name">No audio loaded</span>
+      </div>
+      <audio id="audio-player" preload="metadata"></audio>
+      <div class="editor-grid">
+        <aside class="editor-sidebar">
+          <div class="panel"><h3>Chart settings</h3>
+            <label>Difficulty<select id="difficulty"><option>Easy</option><option selected>Normal</option><option>Hard</option><option>Expert</option><option>Master</option></select></label>
+            <div class="field-pair"><label>BPM<input id="bpm" type="number" min="1" max="400" value="120"></label><label>Offset (ms)<input id="offset" type="number" value="0" step="1"></label></div>
+            <label>Grid subdivision<select id="subdivision"><option value="1">1/4 · Beat</option><option value="2">1/8</option><option value="3">1/12</option><option value="4">1/16</option></select></label>
+            <label>Preview speed<select id="speed"><option value="1">1.0×</option><option value=".75">0.75×</option><option value=".5">0.5×</option></select></label>
+          </div>
+          <div class="panel"><h3>Note tool</h3>
+            <div class="tool-grid" id="note-tools">
+              <button class="tool active" data-tool="tap"><span class="note-icon tap"></span>Tap</button>
+              <button class="tool" data-tool="hold"><span class="note-icon hold"></span>Hold</button>
+              <button class="tool" data-tool="flick"><span class="note-icon flick"></span>Flick</button>
+              <button class="tool" data-tool="left"><span class="note-icon left"></span>← Flick</button>
+              <button class="tool" data-tool="right"><span class="note-icon right"></span>→ Flick</button>
+              <button class="tool" data-tool="select"><span class="note-icon select"></span>Select</button>
+            </div>
+            <label>Hold length (beats)<input id="hold-length" type="number" min=".25" max="32" step=".25" value="2"></label>
+            <p class="field-help">Choose a tool, then click a lane on the timeline to place a note. Select a note to move or delete it.</p>
+            <button id="delete-note" class="danger-button" disabled>Delete selected note</button>
+          </div>
+          <div class="panel"><h3>Chart actions</h3>
+            <button id="new-chart" class="wide-button">New chart</button>
+            <button id="export-chart" class="wide-button primary-button">Export chart JSON</button>
+            <label class="file-button wide-file">Import chart JSON<input id="chart-file" type="file" accept=".json,application/json"></label>
+            <button id="test-chart" class="wide-button">Test this chart ↗</button>
+          </div>
+        </aside>
+        <div class="editor-main">
+          <div class="panel waveform-panel"><div class="panel-title"><div><h3>Audio waveform</h3><span id="current-time">00:00.000</span></div><span class="muted">CLICK TO SEEK</span></div><canvas id="waveform" height="112"></canvas></div>
+          <div class="panel timeline-panel">
+            <div class="timeline-top"><div><h3>Note timeline</h3><span class="muted">4 LANES</span></div><div class="timeline-actions"><button id="zoom-out">−</button><span id="zoom-label">10s view</span><button id="zoom-in">+</button></div></div>
+            <div class="timeline-scroll" id="timeline-scroll">
+              <div class="timeline-ruler" id="timeline-ruler"></div>
+              <div class="timeline-content" id="timeline-content">
+                <div class="lane-labels"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+                <div class="lanes" id="lanes"><div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="playhead" id="playhead"></div></div>
+              </div>
+            </div>
+            <div class="timeline-footer"><span id="note-count">0 notes</span><span>Click / drag to place · Scroll horizontally</span></div>
+          </div>
+          <div class="panel selected-panel"><h3>Selected note</h3><div id="selected-details" class="muted">No note selected. Choose a tool and click the timeline to add notes.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><span>boku no hoshi</span><span>HOSHI PROJECT · HRMNX ENTERTAINMENT</span></footer>
+  <script src="./game.js" defer></script><script src="./chart-editor.js" defer></script>
+</body>
+</html>
