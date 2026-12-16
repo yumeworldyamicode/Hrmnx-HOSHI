@@ -609,3 +609,47 @@ html,body,button,input,select,textarea {
 @media(max-width:620px) {
   .view.active { padding-block:12px!important; }
 }
+
+/* Six-second Hrmnx intro overlays both screens before fading to the game. */
+.intro-splash{position:absolute!important;inset:0!important;z-index:100!important;display:block!important;overflow:hidden!important;background:#000!important;pointer-events:none!important;animation:hoshi-intro-cover 6s ease-in-out forwards!important}
+.intro-splash img{position:absolute!important;left:50%!important;top:24.6%!important;transform:translate(-50%,-50%)!important;width:46%!important;max-width:190px!important;max-height:28%!important;object-fit:contain!important;opacity:0!important;filter:grayscale(1) brightness(0) invert(1)!important;image-rendering:pixelated!important;animation:hoshi-intro-mark 6s ease-in-out forwards!important}
+@keyframes hoshi-intro-cover{0%,86%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+@keyframes hoshi-intro-mark{0%,10%{opacity:0}25%,67%{opacity:1}82%,100%{opacity:0}}
+.home-console,.leaderboard-console{position:relative!important;isolation:isolate}
+.leaderboard-main{min-height:100svh!important}
+.leaderboard-console{gap:8px!important}
+.leaderboard-upper{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;text-align:center;padding:12px!important;background:#000 url("./background.png") center/cover no-repeat!important}
+.leaderboard-upper .wordmark{font-size:18px!important;color:#fff!important;text-shadow:none!important}
+.leaderboard-upper .topnav{display:flex;gap:6px}
+.leaderboard-upper .nav-link{padding:5px 10px!important;font-size:9px!important;color:#fff!important;background:#151515!important;border-radius:3px!important}
+.leaderboard-upper .nav-link.active{background:#fff!important;color:#000!important}
+.leaderboard-upper .account-area{display:flex;align-items:center;gap:6px;color:#fff!important;font-size:8px!important}
+.leaderboard-upper .account-button{padding:4px 8px!important;font-size:8px!important;color:#000!important;background:#fff!important;border:0!important;border-radius:3px!important}
+.leaderboard-title{margin:auto 0;display:flex;flex-direction:column;gap:3px}
+.leaderboard-title .tiny-kicker{margin:0;color:#ddd!important;font-size:8px!important}
+.leaderboard-title h1{margin:0;color:#fff!important;font-size:24px!important;line-height:1.2}
+.leaderboard-title p{margin:0;color:#ddd!important;font-size:9px!important}
+.leaderboard-lower{display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px!important;background:#000!important;color:#fff!important}
+.ranking-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;margin:0!important}
+.ranking-tab{min-width:0!important;padding:6px 3px!important;background:#171717!important;color:#fff!important;border:1px solid #444!important;border-radius:3px!important;font-size:8px!important;font-weight:700!important}
+.ranking-tab.active{background:#fff!important;color:#000!important;border-color:#fff!important}
+.ranking-panel{min-height:0!important;flex:1!important;overflow:hidden!important;padding:6px!important;background:#080808!important;border:1px solid #333!important;border-radius:3px!important;box-shadow:none!important}
+.ranking-heading{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:5px}
+.ranking-heading strong{font-size:10px!important;color:#fff!important}
+.ranking-heading span{font-size:7px!important;color:#aaa!important}
+.leaderboard-list{display:flex;flex-direction:column;gap:3px;max-height:154px;overflow:auto}
+.ranking-row{display:grid!important;grid-template-columns:19px minmax(0,1fr) auto auto!important;align-items:center;gap:4px!important;padding:4px!important;background:#141414!important;border:1px solid #292929!important;border-radius:2px!important;color:#fff!important}
+.ranking-rank{font-size:8px!important;color:#aaa!important}
+.ranking-player{display:flex;align-items:center;gap:4px;min-width:0}
+.ranking-avatar{width:17px!important;height:17px!important;border-radius:2px!important}
+.ranking-player-copy{display:flex;flex-direction:column;min-width:0}
+.ranking-player-copy strong{font-size:8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff!important}
+.ranking-player-copy small{font-size:6px!important;color:#999!important}
+.ranking-accuracy{font-size:7px!important;color:#bbb!important}
+.ranking-score{font-size:8px!important;color:#fff!important}
+.ranking-empty{margin:8px 0!important;font-size:8px!important;line-height:1.5;color:#bbb!important}
+.leaderboard-back{align-self:center!important;padding:4px 10px!important;color:#fff!important;font-size:8px!important}
+@media(max-width:400px){.leaderboard-console{width:100vw!important}.leaderboard-console .upper-screen{width:100vw!important}.leaderboard-console .lower-screen{width:80vw!important}}
+/* Load the bundled font file when supplied; the face name matches the creator's family. */
+@font-face{font-family:"Futehodo Maru Gothic";src:url("./fonts/Futehodo-MaruGothic.ttf") format("truetype");font-style:normal;font-weight:700;font-display:swap}
+html,body,button,input,select,textarea{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!important;font-weight:700!important}
