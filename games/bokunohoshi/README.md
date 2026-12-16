@@ -33,3 +33,8 @@ Think2Wink と同じ Hrmnx アカウント引き継ぎ方式を使用します�
 ## 譜面エディターの検証
 
 譜面 JSON の読み込み・保存時に、形式、難易度、BPM、オフセット、レーン、ノーツ種別、タイミング、ホールド長を検証します。空の譜面は公開できません。オフセットはミリ秒単位で保存し、ゲーム再生時のノーツ判定と表示に適用します。
+
+
+## Official HOSHI charts
+
+The Easy, Medium, and Hard charts are authored against the 236-second HOSHI OCO master. The detected pulse is 120 BPM with a 115 ms chart offset. Note density increases by difficulty (236 / 472 / 708 notes), and all three charts cover the full track. The game continues to request the master through `oco-stream-url`; the local WAV was used only for timing analysis and is not bundled.
