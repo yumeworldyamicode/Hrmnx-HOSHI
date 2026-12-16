@@ -39,7 +39,7 @@ create policy "Players can update their own HOSHI scores" on public.hoshi_scores
 create table if not exists public.hoshi_game_plays (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete set null,
-  oco_track_id uuid not null default '1df9932f-4621-49ed-aaa2-78ec1dd6a55c'::uuid,
+  oco_track_id uuid not null default 'e8e664ac-0f6b-445e-8e29-489309699221'::uuid,
   difficulty text not null check (difficulty in ('easy','medium','hard')),
   created_at timestamptz not null default now()
 );
@@ -50,7 +50,7 @@ create policy "Players can log HOSHI game plays" on public.hoshi_game_plays for 
 
 insert into public.hoshi_charts (difficulty, chart, is_published)
 values
- ('easy', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','1df9932f-4621-49ed-aaa2-78ec1dd6a55c'),'difficulty','easy','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true),
- ('medium', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','1df9932f-4621-49ed-aaa2-78ec1dd6a55c'),'difficulty','medium','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true),
- ('hard', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','1df9932f-4621-49ed-aaa2-78ec1dd6a55c'),'difficulty','hard','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true)
+ ('easy', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','e8e664ac-0f6b-445e-8e29-489309699221'),'difficulty','easy','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true),
+ ('medium', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','e8e664ac-0f6b-445e-8e29-489309699221'),'difficulty','medium','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true),
+ ('hard', jsonb_build_object('format','boku-no-hoshi-chart','version',1,'song',jsonb_build_object('title','HOSHI','artist','HOSHI','oco_track_id','e8e664ac-0f6b-445e-8e29-489309699221'),'difficulty','hard','bpm',120,'offset',0,'lanes',4,'notes',jsonb_build_array()), true)
 on conflict (difficulty) do nothing;
