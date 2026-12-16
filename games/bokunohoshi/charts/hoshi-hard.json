@@ -1,0 +1,14 @@
+{
+  "format": "boku-no-hoshi-chart",
+  "version": 1,
+  "song": {
+    "title": "HOSHI",
+    "artist": "HOSHI",
+    "oco_track_id": "1df9932f-4621-49ed-aaa2-78ec1dd6a55c"
+  },
+  "difficulty": "hard",
+  "bpm": 120,
+  "offset": 0,
+  "lanes": 4,
+  "notes": []
+}
