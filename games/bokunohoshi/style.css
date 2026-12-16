@@ -363,3 +363,177 @@ body{
   background-position: center;
   background-size: cover;
 }
+
+
+/* Native Nintendo 3DS LCD proportions at the 480p presentation scale. */
+:root { color-scheme: dark; }
+html, body { background:#000!important; }
+body {
+  min-height:480px;
+  overflow-x:hidden;
+  -webkit-font-smoothing:none;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeSpeed;
+}
+*, *::before, *::after {
+  image-rendering:pixelated;
+  -webkit-font-smoothing:none;
+}
+.site-main {
+  width:100%!important;
+  max-width:854px!important;
+  min-height:480px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  background:#000!important;
+}
+.view.active {
+  width:100%;
+  min-height:480px;
+  display:grid!important;
+  place-items:center!important;
+  background:#000!important;
+}
+.dual-console {
+  box-sizing:border-box;
+  width:min(400px,100vw)!important;
+  height:auto!important;
+  max-height:none!important;
+  min-height:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.dual-console::before { display:none!important; }
+.console-screen {
+  box-sizing:border-box;
+  flex:none!important;
+  position:relative;
+  overflow:hidden;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#000!important;
+}
+.console-screen.upper-screen {
+  width:min(400px,100vw)!important;
+  height:auto!important;
+  aspect-ratio:5 / 3!important;
+}
+.console-screen.lower-screen {
+  width:min(320px,80vw)!important;
+  height:auto!important;
+  aspect-ratio:4 / 3!important;
+  min-height:0!important;
+}
+.screen-inner {
+  position:absolute;
+  inset:0;
+  box-sizing:border-box;
+  padding:8px!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:cover!important;
+}
+.home-upper,.home-lower,.play-upper,.play-lower,
+.difficulty-upper,.difficulty-lower {
+  background:#000 url("./background.png") center center / cover no-repeat!important;
+}
+.difficulty-console { gap:8px!important; }
+.difficulty-upper {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-align:center;
+}
+.difficulty-logo {
+  display:block;
+  width:65%;
+  height:105px;
+  max-height:58%;
+  object-fit:contain;
+}
+.difficulty-upper h1 {
+  margin:0;
+  color:#fff;
+  font-size:17px;
+  line-height:1.35;
+  text-align:center;
+}
+.difficulty-lower {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:7px;
+  padding:8px!important;
+}
+.difficulty-back {
+  align-self:flex-start;
+  min-height:26px;
+  padding:4px 13px!important;
+  font-size:10px;
+}
+.difficulty-grid {
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin:0;
+}
+.difficulty-card {
+  box-sizing:border-box;
+  width:100%;
+  min-height:47px!important;
+  padding:5px 12px!important;
+  display:grid;
+  grid-template-columns:1fr auto!important;
+  align-items:center;
+  gap:2px 8px;
+  text-align:left;
+  border:0!important;
+  border-radius:4px!important;
+  background:#fff!important;
+  color:#F3C3F3!important;
+}
+.difficulty-card strong {
+  grid-column:1;
+  font-size:13px;
+  line-height:1.2;
+}
+.difficulty-card small {
+  grid-column:1;
+  font-size:9px;
+  line-height:1.2;
+}
+.difficulty-arrow {
+  grid-column:2;
+  grid-row:1 / span 2;
+  font-size:20px;
+}
+.difficulty-spark { display:none!important; }
+.difficulty-lower .page-note {
+  margin:0;
+  color:#fff;
+  font-size:9px;
+  line-height:1.2;
+  text-align:center;
+}
+@media(max-width:400px) {
+  .site-main,.view.active { min-height:100svh!important; }
+  .dual-console { width:100vw!important; }
+  .console-screen.upper-screen { width:100vw!important; }
+  .console-screen.lower-screen { width:80vw!important; }
+}
