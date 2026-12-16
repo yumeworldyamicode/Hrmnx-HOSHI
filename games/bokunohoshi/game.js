@@ -1,75 +1,142 @@
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const views = ["home", "game", "editor"];
-  function showView(name) {
-    views.forEach(v => $(v + "-view")?.classList.toggle("active", v === name));
-    document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
-    if (name === "editor") window.dispatchEvent(new Event("hoshi-editor-visible"));
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const OCO_TRACK_ID="1df9932f-4621-49ed-aaa2-78ec1dd6a55c";
+  const OCO_STREAM_URL="https://bftgnubawqwvpbqkldpm.supabase.co/functions/v1/oco-stream-url";
+  const OCO_RECORD_URL="https://bftgnubawqwvpbqkldpm.supabase.co/functions/v1/oco-record-stream";
+  const API_KEY="sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4";
+  const labels={easy:"かんたん",normal:"ふつう",hard:"むずかしい"};
+  const views=["home-view","difficulty-view","game-view","result-view","editor-view"];
+  let charts={},difficulty="normal",chart=null,notes=[],audio=null,stream=null,streamRecorded=false;
+  let running=false,raf=0,startAt=0,score=0,combo=0,maxCombo=0,hits=0,judged=0,holdActive=null,lastRecordTry=0;
+  let lastResult=null,gameStartTime=0;
+  const field=$("playfield");
+  function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo({top:0,behavior:"smooth"});if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
+  function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
+  async function loadCharts(){
+    const state=$("difficulty-state");
+    try{
+      const {data,error}=await window.hoshiSupabase.from("hoshi_charts").select("difficulty,chart,is_published").eq("is_published",true);
+      if(error)throw error;
+      charts=Object.fromEntries((data||[]).map(row=>[row.difficulty,row.chart]));
+      state.textContent="３つの難易度から選べます。";
+    }catch(error){console.error("譜面の読み込みに失敗しました",error);state.textContent="譜面を読み込めませんでした。時間をおいて再度お試しください。";}
   }
-  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
-  const chartState = { bpm:120, offset:0, difficulty:"Normal", notes:[] };
-  window.hoshiChart = chartState;
-  let running = false, raf = 0, startAt = 0, elapsed = 0, score = 0, combo = 0, judged = 0, hits = 0;
-  let audio = null, audioUrl = null;
-  const field = $("playfield");
-  function loadChart(chart) {
-    chartState.bpm = Number(chart.bpm) || 120;
-    chartState.offset = Number(chart.offset) || 0;
-    chartState.difficulty = chart.difficulty || "Normal";
-    chartState.notes = Array.isArray(chart.notes) ? chart.notes.map((n,i)=>({...n,id:n.id ?? "n"+i, type:n.type||"tap", lane:Math.max(0,Math.min(3,Number(n.lane)||0)), time:Math.max(0,Number(n.time)||0), duration:Math.max(0,Number(n.duration)||0)})) : [];
+  async function refreshWelcome(){
+    await window.hoshiAuthReady;
+    const user=window.hoshiAuth?.user,profile=window.hoshiAuth?.profile;
+    const name=profile?.display_name||profile?.username||user?.user_metadata?.display_name||"星の旅人";
+    $("player-name").textContent=name;$("welcome-name").textContent=user?name+" さん":"ようこそ！";
+    $("account-button").textContent=user?"ログアウト":"ログイン";
+    $("editor-nav").hidden=!window.hoshiAuth?.isEmployee;
   }
-  function stopGame() { running=false; cancelAnimationFrame(raf); field.querySelectorAll(".note").forEach(n=>n.remove()); }
-  function beginGame(chart) {
-    if (chart) loadChart(chart);
-    stopGame(); score=0;combo=0;judged=0;hits=0;elapsed=0;
-    $("score").textContent="0000000";$("combo").textContent="0";$("accuracy").textContent="—";
-    $("game-difficulty").textContent=chartState.difficulty.toUpperCase();
-    $("judgement").textContent="READY";
-    showView("game");
-    if (audio && audio.readyState >= 2) { audio.currentTime=0; audio.play().catch(()=>{}); }
-    startAt=performance.now(); running=true; frame();
+  function selectDifficulty(key){difficulty=key;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を準備中";$("judgement").textContent="READY";$("start-game").disabled=false;}
+  async function loadOcoAudio(){
+    const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
+    if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
+    const payload=await response.json();if(!payload.url)throw new Error("音源 URL がありません。");
+    stream={id:payload.stream_session_id,token:payload.stream_token,startedAt:Date.now(),listened:0,lastTime:null};streamRecorded=false;
+    audio=$("game-audio");if(!audio){audio=document.createElement("audio");audio.id="game-audio";audio.preload="auto";document.body.append(audio);}
+    audio.src=payload.url;audio.currentTime=0;audio.load();return audio;
   }
-  function judge(lane, kind="tap") {
+  async function logGamePlay(){
+    try{const user=window.hoshiAuth?.user;await window.hoshiSupabase.from("hoshi_game_plays").insert({user_id:user?.id||null,oco_track_id:OCO_TRACK_ID,difficulty});}catch(error){console.debug("ゲームプレイ記録を保存できませんでした",error);}
+  }
+  async function recordOfficialStream(){
+    if(!stream||streamRecorded||!audio||audio.paused||audio.currentTime<30||Date.now()-stream.startedAt<30000)return;
+    const now=Date.now();if(now-lastRecordTry<5000)return;lastRecordTry=now;
+    try{const response=await fetch(OCO_RECORD_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({stream_session_id:stream.id,stream_token:stream.token})});if(!response.ok)return;const data=await response.json();if(data.counted||data.reason==="already_counted")streamRecorded=true;}catch(error){console.debug("Clear stream count will retry",error);}
+  }
+  function resetRun(){
+    cancelAnimationFrame(raf);running=false;score=0;combo=0;maxCombo=0;hits=0;judged=0;holdActive=null;
+    notes=(chart?.notes||[]).map((n,i)=>({...n,id:n.id||"n"+i,done:false,hit:false}));
+    $("score").textContent=fmtScore(0);$("combo").textContent="0";$("accuracy").textContent="—";$("judgement").textContent="READY";
+    field.querySelectorAll(".note").forEach(el=>el.remove());
+  }
+  async function startGame(customChart){
+    chart=customChart||charts[difficulty];
+    if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="この難易度の譜面はまだありません";return;}
+    resetRun();$("start-game").disabled=true;$("game-state-label").textContent="音源を読み込んでいます";
+    try{
+      await logGamePlay();
+      const player=await loadOcoAudio();
+      await player.play();
+      startAt=performance.now();gameStartTime=Date.now();running=true;$("game-state-label").textContent="プレイ中";$("judgement").textContent="";frame();
+    }catch(error){console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";$("start-game").disabled=false;}
+  }
+  function updateStats(){
+    $("score").textContent=fmtScore(score);$("combo").textContent=String(combo);$("accuracy").textContent=(judged?hits/judged*100:0).toFixed(1)+"%";
+  }
+  function judge(lane,kind="tap"){
     if(!running)return;
-    const t=(performance.now()-startAt)/1000;
-    const candidates=chartState.notes.filter(n=>!n.done&&n.lane===lane&&Math.abs(n.time-t)<.22);
-    if(!candidates.length){$("judgement").textContent="";return;}
+    const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
+    const candidates=notes.filter(n=>!n.done&&!n.hit&&n.lane===lane&&Math.abs(n.time-t)<.22&&(!["left","right","flick"].includes(n.type)||kind!=="miss"));
+    if(!candidates.length)return;
     const n=candidates.sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
-    n.done=true;const delta=Math.abs(n.time-t);
-    const label=delta<.055?"PERFECT":delta<.11?"GREAT":"GOOD";
-    score+=label==="PERFECT"?1000:label==="GREAT"?700:400;combo++;hits++;judged++;
-    $("judgement").textContent=label;$("combo").textContent=combo;$("score").textContent=String(score).padStart(7,"0");
-    $("accuracy").textContent=(hits/judged*100).toFixed(1)+"%";
-    const el=field.querySelector('[data-note="'+n.id+'"]');if(el)el.remove();
-    if(n.type==="hold" && kind==="miss") combo=0;
+    const delta=Math.abs(n.time-t);
+    if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="HOLD";return;}
+    n.done=true;n.hit=true;const grade=delta<.055?"PERFECT":delta<.11?"GREAT":"GOOD";
+    score+=grade==="PERFECT"?1000:grade==="GREAT"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
+    $("judgement").textContent=grade;updateStats();field.querySelector('[data-note="'+n.id+'"]')?.remove();
   }
-  function frame() {
+  function releaseHold(lane){
+    if(!holdActive||holdActive.lane!==lane)return;
+    const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
+    const n=holdActive.note,required=Math.max(.15,Number(n.duration)||0);
+    if(t-holdActive.started>=required*.72){n.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;$("judgement").textContent="PERFECT";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
+    else{n.done=true;combo=0;judged++;$("judgement").textContent="MISS";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
+    holdActive=null;updateStats();
+  }
+  function frame(){
     if(!running)return;
-    const t=(performance.now()-startAt)/1000;
-    chartState.notes.forEach(n=>{
+    const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
+    notes.forEach(n=>{
       if(n.done)return;
-      const y=field.clientHeight-62-(n.time-t)*310;
-      if(y < -30)return;
-      if(y > field.clientHeight+30){n.done=true;combo=0;judged++;$("combo").textContent="0";$("judgement").textContent="MISS";const e=field.querySelector('[data-note="'+n.id+'"]');e?.remove();return;}
+      const y=field.clientHeight-60-(n.time-t)*310;
+      if(y<-32)return;
+      if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="MISS";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
       let el=field.querySelector('[data-note="'+n.id+'"]');
-      if(!el){el=document.createElement("div");el.className="note "+n.type;el.dataset.note=n.id;field.appendChild(el);}
+      if(!el){el=document.createElement("div");el.className="note "+n.type;el.dataset.note=n.id;field.append(el);}
       el.style.left=((n.lane+.5)*25)+"%";el.style.top=y+"px";
-      if(n.type==="hold")el.style.height=Math.max(24,n.duration*310)+"px";
+      if(n.type==="hold")el.style.height=Math.max(26,(Number(n.duration)||.5)*310)+"px";
     });
-    if(!chartState.notes.some(n=>!n.done)) { $("judgement").textContent="COMPLETE"; running=false; if(audio)audio.pause(); }
-    else raf=requestAnimationFrame(frame);
+    recordOfficialStream();
+    if(notes.every(n=>n.done)){finishGame();return;}
+    raf=requestAnimationFrame(frame);
   }
-  const keyLane={d:0,f:1,j:2,k:3};
-  document.addEventListener("keydown",e=>{const lane=keyLane[e.key.toLowerCase()];if(lane!==undefined){e.preventDefault();judge(lane);}});
-  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect();const lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));judge(lane);});
-  $("open-song").addEventListener("click",()=>beginGame());
-  $("song-card").addEventListener("click",()=>beginGame());
-  $("start-game").addEventListener("click",()=>beginGame());
-  $("exit-game").addEventListener("click",()=>{stopGame();if(audio)audio.pause();showView("home");});
-  window.addEventListener("hoshi-test-chart",e=>beginGame(e.detail));
-  window.hoshiSetAudio = (el) => { audio=el; };
-  window.hoshiShowView=showView;
-  window.hoshiStopGame=stopGame;
-  window.hoshiSetAudioUrl=(url)=>{audioUrl=url;};
-  loadChart({bpm:120,offset:0,difficulty:"Normal",notes:[]});
+  async function saveScore(result){
+    const user=window.hoshiAuth?.user;if(!user){$("result-save").textContent="ランキングに記録するにはログインしてください。";return;}
+    const profile=window.hoshiAuth?.profile||{};
+    const payload={user_id:user.id,difficulty,score:result.score,accuracy:Number(result.accuracy),max_combo:result.maxCombo,display_name:profile.display_name||profile.username||user.user_metadata?.display_name||"プレイヤー",avatar_url:profile.avatar_url||null};
+    try{
+      const {data:old,error:readError}=await window.hoshiSupabase.from("hoshi_scores").select("score").eq("user_id",user.id).eq("difficulty",difficulty).maybeSingle();if(readError)throw readError;
+      if(!old||result.score>old.score){const {error}=await window.hoshiSupabase.from("hoshi_scores").upsert(payload,{onConflict:"user_id,difficulty"});if(error)throw error;$("result-save").textContent="ベストスコアをランキングに保存しました。";}
+      else $("result-save").textContent="今回のスコアは保存済みのベストスコアを更新しませんでした。";
+    }catch(error){console.error("スコア保存エラー",error);$("result-save").textContent="スコアを保存できませんでした。";}
+  }
+  function finishGame(){
+    running=false;cancelAnimationFrame(raf);if(audio)audio.pause();
+    const accuracy=judged?hits/judged*100:0,rank=accuracy>=99?"S":accuracy>=95?"A":accuracy>=85?"B":accuracy>=70?"C":"D";
+    lastResult={score,accuracy,maxCombo,rank};
+    $("result-score").textContent=fmtScore(score);$("result-accuracy").textContent=accuracy.toFixed(1)+"%";$("result-combo").textContent=String(maxCombo);$("result-rank").textContent=rank;
+    showView("result-view");saveScore(lastResult);
+  }
+  function quitGame(){running=false;cancelAnimationFrame(raf);if(audio)audio.pause();$("start-game").disabled=false;showView("difficulty-view");}
+  const keys={d:0,f:1,j:2,k:3};
+  document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();judge(lane,"down");}});
+  document.addEventListener("keyup",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined)releaseHold(lane);});
+  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
+  field?.addEventListener("pointerup",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));releaseHold(lane);});
+  $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
+  $("song-card").addEventListener("click",()=>showView("difficulty-view"));
+  document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",()=>{selectDifficulty(b.dataset.difficulty);}));
+  $("start-game").addEventListener("click",()=>startGame());
+  $("game-back").addEventListener("click",quitGame);$("quit-game").addEventListener("click",quitGame);
+  $("retry-game").addEventListener("click",()=>{showView("game-view");$("start-game").disabled=false;startGame();});
+  $("result-home").addEventListener("click",()=>{showView("home-view");});
+  $("account-button").addEventListener("click",async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");});
+  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;showView("game-view");$("start-game").disabled=false;startGame(chart);});
+  window.hoshiShowView=showView;window.hoshiStartGame=startGame;window.hoshiLoadCharts=loadCharts;
+  window.hoshiAuthReady.then(()=>{refreshWelcome();loadCharts();});
 })();
