@@ -53,7 +53,7 @@
     const payload=await response.json();if(!payload.url)throw new Error("音源 URL がありません。");
     stream={id:payload.stream_session_id,token:payload.stream_token,listened:0,lastTime:null};streamRecorded=false;
     audio=$("game-audio");if(!audio){audio=document.createElement("audio");audio.id="game-audio";audio.preload="auto";document.body.append(audio);}
-    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}return audio;
+    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}if(!audio.dataset.hoshiPause){audio.addEventListener("pause",()=>{if(stream)stream.lastTime=null;});audio.dataset.hoshiPause="1";}return audio;
   }
   async function logGamePlay(){
     try{const user=window.hoshiAuth?.user;await window.hoshiSupabase.from("hoshi_game_plays").insert({user_id:user?.id||null,oco_track_id:OCO_TRACK_ID,difficulty});}catch(error){console.debug("ゲームプレイ記録を保存できませんでした",error);}
