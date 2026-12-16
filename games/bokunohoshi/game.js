@@ -28,6 +28,27 @@
     }catch(error){console.debug("UI sound unavailable",error);}
   }
   document.addEventListener("click",event=>{const target=event.target.closest("button,a,[role=button]");if(target&&!target.disabled&&!target.hasAttribute("data-no-sound")){playUiSound("pop");window.setTimeout(()=>playUiSound("spark"),55);}},true);
+  function playTouchShimmer(){
+    try{
+      const AudioContext=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContext)return;
+      uiAudioContext ||= new AudioContext();
+      if(uiAudioContext.state==="suspended")uiAudioContext.resume();
+      const ctx=uiAudioContext,now=ctx.currentTime;
+      const tones=[{frequency:1320,delay:0,duration:.19,level:.035},{frequency:1760,delay:.035,duration:.22,level:.022},{frequency:2217,delay:.075,duration:.24,level:.012}];
+      tones.forEach(({frequency,delay,duration,level})=>{
+        const osc=ctx.createOscillator(),gain=ctx.createGain();
+        osc.type="sine";
+        osc.frequency.setValueAtTime(frequency,now+delay);
+        osc.frequency.exponentialRampToValueAtTime(frequency*1.12,now+delay+duration);
+        gain.gain.setValueAtTime(.0001,now+delay);
+        gain.gain.exponentialRampToValueAtTime(level,now+delay+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
+        osc.connect(gain);gain.connect(ctx.destination);
+        osc.start(now+delay);osc.stop(now+delay+duration+.01);
+      });
+    }catch(error){console.debug("Touch shimmer unavailable",error);}
+  }
   function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
   async function loadCharts(){
@@ -189,9 +210,9 @@
   }
   function quitGame(){countdownRun++;running=false;cancelAnimationFrame(raf);if(audio)audio.pause();$("countdown").textContent="";showView("difficulty-view");}
   const keys={d:0,f:1,j:2,k:3};
-  document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();judge(lane,"down");}});
+  document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();playTouchShimmer();judge(lane,"down");}});
   document.addEventListener("keyup",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined)releaseHold(lane);});
-  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
+  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));playTouchShimmer();judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
   field?.addEventListener("pointerup",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));releaseHold(lane);});
   $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
   $("song-card")?.addEventListener("click",()=>showView("difficulty-view"));
