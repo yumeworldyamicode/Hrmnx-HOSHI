@@ -4,9 +4,9 @@
   "song": {
     "title": "HOSHI",
     "artist": "HOSHI",
-    "distribution": "OCO"
+    "oco_track_id": "1df9932f-4621-49ed-aaa2-78ec1dd6a55c"
   },
-  "difficulty": "Normal",
+  "difficulty": "normal",
   "bpm": 120,
   "offset": 0,
   "lanes": 4,
