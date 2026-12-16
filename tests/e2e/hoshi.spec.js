@@ -89,22 +89,41 @@ async function preparePage(page) {
       })
     })
   );
+  await page.route("**/functions/v1/oco-record-stream", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ counted: true })
+    })
+  );
   await page.route("https://media.test/hoshi-test.wav", route =>
     route.fulfill({ status: 200, contentType: "audio/wav", body: makeWavData() })
   );
   await page.addInitScript(() => {
-    // Keep gameplay deterministic in headless browsers; the audio endpoint is
-    // still requested and its WAV response is checked by the browser.
+    // Keep gameplay deterministic in headless browsers while allowing tests
+    // to advance the mocked media clock and inspect OCO record requests.
+    let mediaTime = 0;
+    window.__hoshiSetAudioTime = value => { mediaTime = Number(value) || 0; };
+    window.__ocoRecordRequests = 0;
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === "string" ? input : input?.url || "";
+      if (url.includes("oco-record-stream")) window.__ocoRecordRequests++;
+      return nativeFetch(input, init);
+    };
     Object.defineProperty(HTMLMediaElement.prototype, "paused", {
       configurable: true,
       get: () => false
     });
     Object.defineProperty(HTMLMediaElement.prototype, "currentTime", {
       configurable: true,
-      get: () => 0,
-      set: () => {}
+      get: () => mediaTime,
+      set: value => { mediaTime = Number(value) || 0; }
     });
-    HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+    HTMLMediaElement.prototype.play = function () {
+      this.dispatchEvent(new Event("playing"));
+      return Promise.resolve();
+    };
     HTMLMediaElement.prototype.pause = function () {};
   });
 }
@@ -142,6 +161,50 @@ test("a player can start a chart, hit a note, and reach the results screen", asy
   await expect(page.locator("#result-score")).toHaveText("0001000");
   await expect(page.locator("#result-accuracy")).toHaveText("100.0%");
   await expect(page.locator("#result-rank")).toHaveText("S");
+});
+
+test("OCO stream counting requires 30 seconds of actual playback, not a seek", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.goto(gamePath);
+  await page.evaluate(async () => {
+    await window.hoshiStartGame({
+      difficulty: "medium",
+      notes: [{ lane: 0, time: 120, type: "tap" }]
+    });
+  });
+  await expect(page.locator("#game-state-label")).toHaveText("プレイ中");
+
+  // Jumping the playhead forward must not count as listening.
+  await page.evaluate(() => {
+    const audio = document.getElementById("game-audio");
+    window.__hoshiSetAudioTime(30);
+    audio.dispatchEvent(new Event("seeking"));
+    audio.dispatchEvent(new Event("seeked"));
+    audio.dispatchEvent(new Event("timeupdate"));
+  });
+  await page.clock.runFor(1000);
+  expect(await page.evaluate(() => window.__ocoRecordRequests)).toBe(0);
+
+  // Simulate 29 seconds of genuine media progression.
+  for (let second = 0; second < 29; second++) {
+    await page.clock.runFor(1000);
+    await page.evaluate(() => {
+      const audio = document.getElementById("game-audio");
+      window.__hoshiSetAudioTime(audio.currentTime + 1);
+      audio.dispatchEvent(new Event("timeupdate"));
+    });
+  }
+  expect(await page.evaluate(() => window.__ocoRecordRequests)).toBe(0);
+
+  // The request becomes eligible only after the 30th played second.
+  await page.clock.runFor(1000);
+  await page.evaluate(() => {
+    const audio = document.getElementById("game-audio");
+    window.__hoshiSetAudioTime(audio.currentTime + 1);
+    audio.dispatchEvent(new Event("timeupdate"));
+  });
+  await page.clock.runFor(50);
+  await expect.poll(() => page.evaluate(() => window.__ocoRecordRequests)).toBe(1);
 });
 
 test("the leaderboard page renders its empty state without backend access", async ({ page }) => {
