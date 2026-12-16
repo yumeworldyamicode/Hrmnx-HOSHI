@@ -221,9 +221,9 @@ body{margin:0;min-height:100svh;background:#000!important;overflow-x:hidden}
 .result-card h1,.result-card h2,.result-stats strong,.result-score strong{color:#fff}
 .result-card .big-pill,.result-actions .back-link{background:#fff;color:#F3C3F3}
 @media(max-width:620px){
- .dual-console{width:100vw;height:min(480px,100svh);justify-content:space-evenly}
- .console-screen.upper-screen{height:auto;aspect-ratio:854/240;width:100%}
- .console-screen.lower-screen{height:auto;aspect-ratio:640/240;width:75%}
+ .dual-console{width:100vw;height:min(480px,56.21vw,100svh);justify-content:space-between}
+ .console-screen.upper-screen{height:48.55%;aspect-ratio:auto;width:100%}
+ .console-screen.lower-screen{height:48.55%;aspect-ratio:auto;width:75%}
  .screen-inner{padding:6px}
  .home-bear{max-height:100%;min-height:0}
  .home-status-row{gap:4px}
@@ -235,7 +235,7 @@ body{margin:0;min-height:100svh;background:#000!important;overflow-x:hidden}
  .menu-intro{font-size:10px}
  .difficulty-select-screen{min-height:100svh;gap:18px}
  .difficulty-card{min-height:56px}
- .play-console .console-screen.lower-screen{width:88%;aspect-ratio:640/240}
+ .play-console .console-screen.lower-screen{width:75%;height:48.55%;aspect-ratio:auto}
  .playfield{height:100%}
  .game-stats{width:96%}
 }
