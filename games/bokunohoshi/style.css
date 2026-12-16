@@ -344,3 +344,22 @@ body{
   .screen-inner{padding:5px}
   .playfield{min-height:0;height:100%}
 }
+
+
+/* Screen artwork: keep the page black, but show the supplied artwork INSIDE both LCDs. */
+.home-upper,
+.play-upper {
+  background: #000 url("./background.png") center center / cover no-repeat !important;
+}
+.home-lower,
+.play-lower {
+  background: #000 url("./background.png") center center / cover no-repeat !important;
+}
+.console-screen {
+  background: #000 !important;
+}
+.screen-inner {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
