@@ -39,3 +39,56 @@ body:has(#home-view.active) #home-view{width:100%;min-height:100svh;display:grid
   .home-stage{width:100vw}
 }
 @media (prefers-reduced-motion:reduce){.home-hit{transition:none}}
+
+/* BOKU NO HOSHI — hand-held dual LCD presentation */
+:root{--lcd-ink:#65475f;--lcd-pink:#f7b9d5;--lcd-cream:#fff5e8;--lcd-border:#9b6d91}
+body:has(#home-view.active),body:has(#game-view.active){min-height:100svh;background:#e8a9c8 url("./background.png") center/cover fixed no-repeat;color:var(--lcd-ink);font-family:"Noto Sans JP",sans-serif}
+body:has(#home-view.active) .topbar,body:has(#game-view.active) .topbar,body:has(#home-view.active) .site-footer,body:has(#game-view.active) .site-footer,body:has(#home-view.active) .star-field,body:has(#game-view.active) .star-field{display:none}
+body:has(#home-view.active) .site-main,body:has(#game-view.active) .site-main{width:100%;max-width:none;min-height:100svh;margin:0;padding:clamp(10px,2.2vw,30px);display:grid;place-items:center}
+body:has(#home-view.active) #home-view,body:has(#game-view.active) #game-view{width:100%;display:grid;place-items:center}
+.dual-console{width:min(100%,1080px);display:grid;gap:clamp(9px,1.3vw,16px);padding:clamp(10px,1.5vw,18px);background:#bd8baa;border:4px solid #f9d9e8;box-shadow:inset 0 0 0 3px #8e6688,0 12px 0 #805b7a,0 22px 35px #58364c66;border-radius:22px}
+.console-screen{position:relative;overflow:hidden;border:5px solid #684b68;box-shadow:inset 0 0 0 2px #fff8;background:#f8d9e7}
+.upper-screen{aspect-ratio:16/7.1;background:#f8d6e5 url("./background.png") center/cover}
+.lower-screen{aspect-ratio:16/7.1;min-height:220px;background:#fff0e7}
+.screen-inner{position:absolute;inset:0;padding:clamp(10px,2vw,22px)}
+.home-upper{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#fff5 0 0),url("./background.png") center/cover}
+.game-logo{display:block;width:min(67%,650px);max-height:68%;object-fit:contain;filter:drop-shadow(0 4px 0 #fff) drop-shadow(0 6px 3px #805b7a66)}
+.upper-caption{font-size:clamp(10px,1.4vw,17px);font-weight:900;letter-spacing:.18em;color:#9b668c;text-shadow:0 1px #fff;margin-bottom:1%}
+.upper-stars{font-size:clamp(13px,2vw,24px);color:#fff;text-shadow:0 1px 3px #a76d99;margin-top:1%}
+.upper-footer{position:absolute;left:2%;right:2%;bottom:3%;display:flex;justify-content:space-between;font-size:clamp(7px,.8vw,10px);font-weight:900;letter-spacing:.14em;color:#966e8e}
+.home-lower{display:flex;flex-direction:column;justify-content:space-between;background:#fff0e7 url("./background.png") center/cover}
+.home-status-row{display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.pixel-panel{min-height:43px;background:#fffaf2;border:2px solid #bd8cac;box-shadow:inset 0 -3px #f0d4e4,2px 3px 0 #b88eaa;padding:5px 10px;display:flex;align-items:center;gap:7px}
+.pixel-panel small{font-size:clamp(7px,.8vw,10px);font-weight:900;color:#9a6f91;letter-spacing:.06em}
+.pixel-panel strong{font-size:clamp(12px,1.5vw,18px);color:#714f70}
+.score-panel{min-width:22%;flex-direction:column;align-items:flex-start;gap:0}.welcome-panel{flex:1;justify-content:center}.welcome-panel span{font-size:11px}
+.pixel-button{font-family:inherit;border:3px solid #9a6d91;background:linear-gradient(#fffdf8 0 0) padding-box,linear-gradient(#f7cce0,#c18eaf) border-box;box-shadow:inset 0 -4px #f0d5e4,0 4px 0 #a77999;color:#744f70;font-weight:900;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;cursor:pointer;text-shadow:0 1px #fff;transition:filter .08s,transform .08s;border-radius:7px}
+.pixel-button:hover{filter:brightness(1.04)}.pixel-button:active{transform:translateY(3px);box-shadow:inset 0 -1px #f0d5e4,0 1px 0 #a77999}
+.account-pixel{padding:7px 12px;font-size:clamp(9px,1vw,12px);white-space:nowrap}
+.home-character-stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:1%;padding:0 3%}
+.home-bear{width:100%;height:100%;max-height:clamp(100px,18vw,220px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 2px #76516c35);align-self:end}
+.home-menu{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:9px;padding-bottom:5%;min-width:0}
+.menu-intro{text-align:center;margin:0 0 2px;font-size:clamp(10px,1.25vw,15px);font-weight:900;color:#986a8e;text-shadow:0 1px #fff}
+.main-menu-button{min-height:clamp(38px,5.4vw,58px);padding:7px 10px;font-size:clamp(11px,1.5vw,18px);position:relative}
+.main-menu-button small{font-size:clamp(7px,.75vw,9px);letter-spacing:.12em;color:#bd8cac}.button-mark{color:#e6a4c6;font-size:1.2em}
+.bottom-screen-note{text-align:center;font-size:clamp(8px,.85vw,10px);font-weight:800;color:#a47798;padding-top:3px}
+.play-upper{display:flex;flex-direction:column;align-items:center;justify-content:center;background:url("./background.png") center/cover}
+.play-logo{width:min(35%,300px);max-height:38%;object-fit:contain;position:absolute;right:3%;top:5%;opacity:.94}
+.game-back-pixel{position:absolute;top:3%;left:3%;z-index:3;background:#fff8e9;border:2px solid #bd8cac;padding:6px 10px;font-size:clamp(8px,.9vw,11px)}
+.play-status-strip{display:flex;align-items:center;gap:14px;font-size:clamp(8px,1vw,12px);font-weight:900;color:#8f6485;margin:2% 0}
+.play-status-strip strong{background:#fff5e8;border:2px solid #c89ab8;padding:4px 12px}
+.game-stats{width:min(70%,620px);display:flex;justify-content:space-around;text-align:center;padding:5px;background:#fff7ebd9;border:2px solid #c69ab6;box-shadow:0 3px #b58aa8}
+.game-stats div{display:flex;flex-direction:column;gap:2px}.game-stats small{font-size:clamp(8px,.85vw,11px);font-weight:900;color:#a47798}.game-stats strong{font-size:clamp(13px,1.7vw,21px);color:#704e70}
+.judgement{position:static;width:auto;margin-top:7px;font-size:clamp(12px,1.5vw,18px);font-weight:900;color:#a65e91;letter-spacing:.12em}
+.play-lower{display:flex;flex-direction:column;gap:8px;background:#fff1e9 url("./background.png") center/cover}
+.playfield{width:100%;max-width:none;min-height:0;height:auto;flex:1;position:relative;border:3px solid #a87b9d;border-radius:5px;background:#fce5ed;box-shadow:inset 0 0 0 2px #fff8}
+.lane-guides i{border-right:2px solid #d5aec5;background:linear-gradient(#fff8,#f5d9e8)}.lane-guides i:nth-child(odd){background-color:#f8e3ec}
+.hit-line{bottom:38px;height:4px;background:#c779a7;box-shadow:0 0 0 2px #fff8}
+.lane-keys{height:34px;background:#fff7efdd}.lane-keys span{border-right:2px solid #d9b7cb;color:#956d8c;font-size:11px}
+.note{height:15px;border:2px solid #fff;background:#e99bc4;box-shadow:0 2px 0 #b86f9d}.note.hold{background:#c59bd9}.note.flick,.note.left,.note.right{background:#e8a1c4}
+.play-lower .game-controls{padding:0;gap:8px;min-height:36px}
+.game-controls .pixel-button{min-height:32px;padding:5px 18px;font-size:clamp(9px,1vw,12px)}
+.game-controls span{font-size:clamp(7px,.8vw,10px);font-weight:800;color:#926b89;text-align:center;flex:1}
+.start-pixel{background:linear-gradient(#fff5d8,#f5c5d8);min-width:110px}.quit-pixel{min-width:72px}
+@media(max-width:620px){body:has(#home-view.active) .site-main,body:has(#game-view.active) .site-main{padding:7px}.dual-console{padding:7px;border-width:3px;border-radius:13px;gap:7px}.console-screen{border-width:3px}.upper-screen{aspect-ratio:16/8.2}.lower-screen{aspect-ratio:16/9;min-height:190px}.home-status-row{gap:4px}.pixel-panel{padding:4px 6px;min-height:36px}.score-panel{min-width:24%}.welcome-panel{gap:3px}.welcome-panel small{display:none}.account-pixel{padding:5px 6px}.home-character-stage{grid-template-columns:.8fr 1.3fr .8fr;padding:0;gap:0}.home-bear{max-height:130px}.home-menu{gap:6px;padding-bottom:8%}.main-menu-button{min-height:37px;padding:5px 4px;gap:4px}.main-menu-button small{display:none}.play-console .upper-screen{aspect-ratio:16/8.2}.play-console .lower-screen{aspect-ratio:16/9;min-height:210px}.play-logo{width:30%;top:3%;right:2%}.play-status-strip{margin:8% 0 2%;gap:6px}.game-stats{width:90%}.game-back-pixel{top:3%;left:2%}.play-lower .game-controls{flex-wrap:nowrap}.game-controls span{max-width:45%;line-height:1.25}}
+@media(min-width:1000px){.dual-console{max-width:1120px}.home-character-stage{padding:0 5%}}
