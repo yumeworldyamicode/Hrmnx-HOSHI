@@ -26,9 +26,25 @@
     await window.hoshiAuthReady;
     const user=window.hoshiAuth?.user,profile=window.hoshiAuth?.profile;
     const name=profile?.display_name||profile?.username||user?.user_metadata?.display_name||"星の旅人";
-    $("player-name").textContent=name;$("welcome-name").textContent=user?name+" さん":"ようこそ！";
-    $("account-button").textContent=user?"ログアウト":"ログイン";
+    $("player-name").textContent=name;
+    const headerName=$("welcome-name");if(headerName)headerName.textContent=user?name+" さん":"ようこそ！";
+    const accountLabel=user?"ログアウト":"ログイン";
+    const headerAccount=$("header-account-button");if(headerAccount)headerAccount.textContent=accountLabel;
+    $("account-button").setAttribute("aria-label",user?"ログアウト":"ログイン");
     $("editor-nav").hidden=!window.hoshiAuth?.isEmployee;
+    await refreshHomeScore();
+  }
+
+  async function refreshHomeScore(){
+    const display=$("home-score");if(!display)return;
+    display.textContent=fmtScore(0);
+    const user=window.hoshiAuth?.user;if(!user)return;
+    try{
+      const {data,error}=await window.hoshiSupabase.from("hoshi_scores").select("score").eq("user_id",user.id);
+      if(error)throw error;
+      const best=(data||[]).reduce((max,row)=>Math.max(max,Number(row.score)||0),0);
+      display.textContent=fmtScore(best);
+    }catch(error){console.debug("ベストスコアを読み込めませんでした",error);}
   }
   async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="準備完了";$("start-game").disabled=true;await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;$("game-state-label").textContent=chart?.notes?.length?"スタートできます":"この難易度の譜面はまだありません";$("start-game").disabled=false;}
   async function loadOcoAudio(){
@@ -115,6 +131,7 @@
       const {data:old,error:readError}=await window.hoshiSupabase.from("hoshi_scores").select("score").eq("user_id",user.id).eq("difficulty",difficulty).maybeSingle();if(readError)throw readError;
       if(!old||result.score>old.score){const {error}=await window.hoshiSupabase.from("hoshi_scores").upsert(payload,{onConflict:"user_id,difficulty"});if(error)throw error;$("result-save").textContent="ベストスコアをランキングに保存しました。";}
       else $("result-save").textContent="今回のスコアは保存済みのベストスコアを更新しませんでした。";
+      await refreshHomeScore();
     }catch(error){console.error("スコア保存エラー",error);$("result-save").textContent="スコアを保存できませんでした。";}
   }
   function finishGame(){
@@ -131,13 +148,15 @@
   field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
   field?.addEventListener("pointerup",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));releaseHold(lane);});
   $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
-  $("song-card").addEventListener("click",()=>showView("difficulty-view"));
+  $("song-card")?.addEventListener("click",()=>showView("difficulty-view"));
   document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",()=>{selectDifficulty(b.dataset.difficulty);}));
   $("start-game").addEventListener("click",()=>startGame());
   $("game-back").addEventListener("click",quitGame);$("quit-game").addEventListener("click",quitGame);
   $("retry-game").addEventListener("click",()=>{showView("game-view");$("start-game").disabled=false;startGame();});
   $("result-home").addEventListener("click",()=>{showView("home-view");});
-  $("account-button").addEventListener("click",async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");});
+  const handleAccountClick=async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");};
+  $("account-button").addEventListener("click",handleAccountClick);
+  $("header-account-button")?.addEventListener("click",handleAccountClick);
   document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;if(chart?.difficulty){difficulty=chart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}showView("game-view");$("start-game").disabled=false;startGame(chart);});
   window.hoshiShowView=showView;window.hoshiStartGame=startGame;window.hoshiLoadCharts=loadCharts;
