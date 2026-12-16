@@ -5,9 +5,9 @@
   const OCO_STREAM_URL="https://bftgnubawqwvpbqkldpm.supabase.co/functions/v1/oco-stream-url";
   const OCO_RECORD_URL="https://bftgnubawqwvpbqkldpm.supabase.co/functions/v1/oco-record-stream";
   const API_KEY="sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4";
-  const labels={easy:"かんたん",normal:"ふつう",hard:"むずかしい"};
+  const labels={easy:"かんたん",medium:"ふつう",hard:"むずかしい"};
   const views=["home-view","difficulty-view","game-view","result-view","editor-view"];
-  let charts={},difficulty="normal",chart=null,notes=[],audio=null,stream=null,streamRecorded=false;
+  let charts={},difficulty="medium",chart=null,notes=[],audio=null,stream=null,streamRecorded=false;
   let running=false,raf=0,startAt=0,score=0,combo=0,maxCombo=0,hits=0,judged=0,holdActive=null,lastRecordTry=0;
   let lastResult=null,gameStartTime=0;
   const field=$("playfield");
@@ -37,7 +37,7 @@
     const payload=await response.json();if(!payload.url)throw new Error("音源 URL がありません。");
     stream={id:payload.stream_session_id,token:payload.stream_token,startedAt:Date.now(),listened:0,lastTime:null};streamRecorded=false;
     audio=$("game-audio");if(!audio){audio=document.createElement("audio");audio.id="game-audio";audio.preload="auto";document.body.append(audio);}
-    audio.src=payload.url;audio.currentTime=0;audio.load();return audio;
+    audio.src=payload.url;audio.currentTime=0;audio.load();if(!audio.dataset.hoshiEnded){audio.addEventListener("ended",()=>{if(!running)return;notes.forEach(n=>{if(!n.done){n.done=true;judged++;combo=0;}});updateStats();finishGame();});audio.dataset.hoshiEnded="1";}return audio;
   }
   async function logGamePlay(){
     try{const user=window.hoshiAuth?.user;await window.hoshiSupabase.from("hoshi_game_plays").insert({user_id:user?.id||null,oco_track_id:OCO_TRACK_ID,difficulty});}catch(error){console.debug("ゲームプレイ記録を保存できませんでした",error);}
@@ -92,6 +92,7 @@
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     notes.forEach(n=>{
       if(n.done)return;
+      if(n.type==="hold"&&n.hit){if(holdActive?.note===n&&t-holdActive.started>=Math.max(.15,Number(n.duration)||0))releaseHold(n.lane);return;}
       const y=field.clientHeight-60-(n.time-t)*310;
       if(y<-32)return;
       if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="MISS";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
