@@ -12,7 +12,7 @@ HOSHI の楽曲「HOSHI」をプレイする、日本語のみの４レーン・
 
 ## ローカルで試す
 
-`index.html` を静的 HTTP サーバーで開いてください。公式音源は Clear の該当 OCO リリース（`e8e664ac-0f6b-445e-8e29-489309699221`）を OCO の `oco-stream-url` Edge Function 経由で取得します。エディターでは手元の音源ファイルを読み込んで波形確認・譜面作成ができます。
+`index.html` を静的 HTTP サーバーで開いてください。公式音源は Clear の OCO リリース（`e8e664ac-0f6b-445e-8e29-489309699221`）に含まれる HOSHI トラック（`1df9932f-4621-49ed-aaa2-78ec1dd6a55c`）を OCO の `oco-stream-url` Edge Function 経由で取得します。エディターでは手元の音源ファイルを読み込んで波形確認・譜面作成ができます。
 
 ## 認証
 
