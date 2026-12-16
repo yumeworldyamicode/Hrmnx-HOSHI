@@ -537,3 +537,75 @@ body {
   .console-screen.upper-screen { width:100vw!important; }
   .console-screen.lower-screen { width:80vw!important; }
 }
+
+
+/* Intro logo splash, compact bold type, and centered menu presentation. */
+:root { --jp:"Futehodo Maru Gothic","Noto Sans JP",sans-serif; }
+html,body,button,input,select,textarea {
+  font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!important;
+  font-weight:700!important;
+}
+.site-main,.view.active {
+  min-height:100svh!important;
+}
+.view.active {
+  align-content:center!important;
+  justify-items:center!important;
+  padding-block:24px!important;
+}
+.difficulty-console { margin-block:auto!important; }
+.intro-splash {
+  position:absolute;
+  inset:0;
+  z-index:30;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  background:#000;
+  pointer-events:none;
+  animation:hoshi-intro-screen 2s steps(1,end) forwards;
+}
+.intro-splash img {
+  display:block;
+  width:46%;
+  max-width:190px;
+  max-height:58%;
+  object-fit:contain;
+  opacity:0;
+  filter:grayscale(1) brightness(0) invert(1);
+  image-rendering:pixelated;
+  animation:hoshi-intro-logo 2s ease-in-out forwards;
+}
+@keyframes hoshi-intro-screen {
+  0%,8% { opacity:1; }
+  100% { opacity:0; visibility:hidden; }
+}
+@keyframes hoshi-intro-logo {
+  0%,16% { opacity:0; }
+  38%,62% { opacity:1; }
+  90%,100% { opacity:0; }
+}
+.home-status-row small,.home-status-row span,.bottom-screen-note,
+.menu-intro,.difficulty-upper h1,.difficulty-card strong,
+.difficulty-card small,.difficulty-lower .page-note,
+.difficulty-back,.play-status-strip,.game-stats small,
+.game-controls span,.quit-pixel,.countdown {
+  letter-spacing:0!important;
+}
+.menu-intro { font-size:9px!important; }
+.home-status-row .pixel-panel small { font-size:7px!important; }
+.home-status-row .pixel-panel strong { font-size:9px!important; }
+.bottom-screen-note { font-size:8px!important; }
+.main-menu-button { font-size:10px!important; }
+.difficulty-upper h1 { font-size:14px!important; }
+.difficulty-card strong { font-size:11px!important; }
+.difficulty-card small { font-size:8px!important; }
+.difficulty-lower .page-note { font-size:8px!important; }
+.play-status-strip { font-size:8px!important; }
+.game-stats small { font-size:7px!important; }
+.game-stats strong { font-size:12px!important; }
+.game-controls span { font-size:7px!important; }
+.countdown { font-size:38px!important; }
+@media(max-width:620px) {
+  .view.active { padding-block:12px!important; }
+}
