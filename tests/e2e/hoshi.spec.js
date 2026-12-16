@@ -185,8 +185,23 @@ test("OCO stream counting requires 30 seconds of actual playback, not a seek", a
   await page.clock.runFor(1000);
   expect(await page.evaluate(() => window.__ocoRecordRequests)).toBe(0);
 
-  // Simulate 29 seconds of genuine media progression.
-  for (let second = 0; second < 29; second++) {
+  // Ten seconds of playback should not be enough.
+  for (let second = 0; second < 10; second++) {
+    await page.clock.runFor(1000);
+    await page.evaluate(() => {
+      const audio = document.getElementById("game-audio");
+      window.__hoshiSetAudioTime(audio.currentTime + 1);
+      audio.dispatchEvent(new Event("timeupdate"));
+    });
+  }
+
+  // A pause must reset the playback baseline; paused time is not listening.
+  await page.evaluate(() => document.getElementById("game-audio").dispatchEvent(new Event("pause")));
+  await page.clock.runFor(10000);
+  await page.evaluate(() => document.getElementById("game-audio").dispatchEvent(new Event("playing")));
+
+  // Another 19 seconds still leaves the total below the 30-second threshold.
+  for (let second = 0; second < 19; second++) {
     await page.clock.runFor(1000);
     await page.evaluate(() => {
       const audio = document.getElementById("game-audio");
