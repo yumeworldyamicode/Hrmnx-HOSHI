@@ -15,3 +15,27 @@
 [hidden]{display:none!important}
 .ranking-tabs{display:flex;gap:10px;margin:18px 0}.ranking-tab{flex:1;border:1px solid #fff;background:#ffffffa8;color:#8d7294;border-radius:999px;padding:14px 18px;font-size:13px;font-weight:900}.ranking-tab.active{background:#fff;color:#d090d5;box-shadow:0 8px 20px #a87ca72b}.ranking-panel{background:#ffffffd9;border:1px solid #fff;border-radius:28px;padding:22px;box-shadow:var(--shadow)}.ranking-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.ranking-heading strong{font-size:20px;font-weight:900}.ranking-heading span{font-size:11px;color:#a18aa6}.leaderboard-list{display:flex;flex-direction:column;gap:8px}.ranking-row{display:grid;grid-template-columns:52px minmax(0,1fr) 80px 130px;align-items:center;gap:14px;padding:14px 16px;border:1px solid #f0e2f1;background:#fffaff;border-radius:18px}.ranking-row.rank-top{background:#fff;border-color:#e7c9e9}.ranking-rank{font-size:18px;font-weight:900;color:#c28bc9;text-align:center}.rank-1 .ranking-rank{color:#d2a44c}.rank-2 .ranking-rank{color:#9e9eaf}.rank-3 .ranking-rank{color:#b98970}.ranking-player{display:flex;align-items:center;gap:12px;min-width:0}.ranking-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover}.ranking-player-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.ranking-player-copy strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ranking-player-copy small{font-size:10px;color:#a18aa6}.ranking-accuracy{font-size:11px;color:#a18aa6;text-align:right}.ranking-score{font-size:17px;color:#9b6ca4;text-align:right}.ranking-empty{text-align:center;color:#a18aa6;font-size:13px;padding:42px 12px}.auth-card{max-width:560px;margin:12vh auto}.auth-card .big-pill{width:100%;margin:24px 0 12px}
 @media(max-width:600px){.ranking-tabs{gap:5px}.ranking-tab{padding:12px 6px;font-size:11px}.ranking-panel{padding:12px;border-radius:20px}.ranking-row{grid-template-columns:32px minmax(0,1fr) 58px 84px;gap:7px;padding:12px 8px}.ranking-rank{font-size:14px}.ranking-avatar{width:32px;height:32px}.ranking-player-copy strong{font-size:11px}.ranking-player-copy small{font-size:9px}.ranking-accuracy{font-size:9px}.ranking-score{font-size:12px}}
+
+
+/* Reference-accurate, fixed-proportion Boku no Hoshi home composition. */
+body:has(#home-view.active){min-height:100svh;background:#f3c3f3;overflow-x:hidden}
+body:has(#home-view.active) .topbar,
+body:has(#home-view.active) .site-footer,
+body:has(#home-view.active) .star-field{display:none}
+body:has(#home-view.active) .site-main{width:100%;max-width:none;margin:0;padding:0;min-height:100svh;display:grid;place-items:center}
+body:has(#home-view.active) #home-view{width:100%;min-height:100svh;display:grid;place-items:center;overflow:hidden}
+.home-stage{position:relative;isolation:isolate;width:min(100vw,calc(100svh * 1.952),1960px);aspect-ratio:6791 / 3478;margin:0 auto;container-type:inline-size;overflow:hidden;background:#f3c3f3}
+.home-reference-art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;user-select:none;pointer-events:none}
+.home-score-pill,.home-welcome-pill{position:absolute;z-index:2;top:6.5%;height:13.6%;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:999px;background:#fff;color:#efb9ed;font-size:3.05cqw;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 1.1cqw 1.25cqw #99739b4d}
+.home-score-pill{left:2.25%;width:28.05%;letter-spacing:-.035em}
+.home-welcome-pill{left:38.85%;width:48.2%;gap:.28em;letter-spacing:-.045em}
+.home-welcome-pill strong{min-width:0;max-width:54%;overflow:hidden;text-overflow:ellipsis;font-weight:900}
+.home-hit{position:absolute;z-index:4;display:block;padding:0;border:0;border-radius:999px;background:transparent;color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.home-hit:focus-visible{outline:.35cqw solid #fff;outline-offset:.25cqw;box-shadow:0 0 0 .65cqw #d58bd8}
+.home-account-hit{left:88.45%;top:6.35%;width:6.9%;height:13.8%;border-radius:50%}
+.home-play-hit{left:38.15%;top:57.35%;width:28.05%;height:13.4%}
+.home-ranking-hit{left:38.15%;top:70.45%;width:28.05%;height:13.4%}
+@media (max-aspect-ratio: 1/1){
+  .home-stage{width:100vw}
+}
+@media (prefers-reduced-motion:reduce){.home-hit{transition:none}}

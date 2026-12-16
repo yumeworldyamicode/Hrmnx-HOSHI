@@ -26,11 +26,26 @@
     await window.hoshiAuthReady;
     const user=window.hoshiAuth?.user,profile=window.hoshiAuth?.profile;
     const name=profile?.display_name||profile?.username||user?.user_metadata?.display_name||"星の旅人";
-    $("player-name").textContent=name;$("welcome-name").textContent=user?name+" さん":"ようこそ！";
-    $("account-button").textContent=user?"ログアウト":"ログイン";
+    $("player-name").textContent=name;
+    const headerName=$("welcome-name");if(headerName)headerName.textContent=user?name+" さん":"ようこそ！";
+    const accountLabel=user?"ログアウト":"ログイン";
+    const headerAccount=$("header-account-button");if(headerAccount)headerAccount.textContent=accountLabel;
+    $("account-button").setAttribute("aria-label",user?"ログアウト":"ログイン");
     $("editor-nav").hidden=!window.hoshiAuth?.isEmployee;
+    await refreshHomeScore();
   }
-  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="準備完了";$("start-game").disabled=true;await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;$("game-state-label").textContent=chart?.notes?.length?"スタートできます":"この難易度の譜面はまだありません";$("start-game").disabled=false;}
+  async function refreshHomeScore(){
+    const display=$("home-score");if(!display)return;
+    display.textContent=fmtScore(0);
+    const user=window.hoshiAuth?.user;if(!user)return;
+    try{
+      const {data,error}=await window.hoshiSupabase.from("hoshi_scores").select("score").eq("user_id",user.id);
+      if(error)throw error;
+      const best=(data||[]).reduce((max,row)=>Math.max(max,Number(row.score)||0),0);
+      display.textContent=fmtScore(best);
+    }catch(error){console.debug("ベストスコアを読み込めませんでした",error);}
+  }
+  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="準備完了";$("start-game").disabled=true;await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;const playable=Array.isArray(chart?.notes)&&chart.notes.length>0;$("game-state-label").textContent=playable?"スタートできます":"この難易度の譜面はまだ公開されていません";$("judgement").textContent=playable?"準備完了":"譜面準備中";$("start-game").disabled=!playable;}
   async function loadOcoAudio(){
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
@@ -73,7 +88,7 @@
   async function startGame(customChart){
     if(customChart?.difficulty){difficulty=customChart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}
     chart=customChart||charts[difficulty];
-    if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="この難易度の譜面はまだありません";return;}
+    if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="この難易度の譜面はまだ公開されていません";$("start-game").disabled=true;return;}
     resetRun();$("start-game").disabled=true;$("game-state-label").textContent="音源を読み込んでいます";
     try{
       await window.hoshiAuthReady;
@@ -83,16 +98,17 @@
       startAt=performance.now();gameStartTime=Date.now();running=true;$("game-state-label").textContent="プレイ中";$("judgement").textContent="";frame();
     }catch(error){console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";$("start-game").disabled=false;}
   }
+  function noteTime(n){return Number(n.time||0)+Number(chart?.offset||0)/1000;}
   function updateStats(){
     $("score").textContent=fmtScore(score);$("combo").textContent=String(combo);$("accuracy").textContent=(judged?hits/judged*100:0).toFixed(1)+"%";
   }
   function judge(lane,kind="tap"){
     if(!running)return;
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
-    const candidates=notes.filter(n=>!n.done&&!n.hit&&n.lane===lane&&Math.abs(n.time-t)<.22&&(!["left","right","flick"].includes(n.type)||kind!=="miss"));
+    const candidates=notes.filter(n=>!n.done&&!n.hit&&n.lane===lane&&Math.abs(noteTime(n)-t)<.22&&(!["left","right","flick"].includes(n.type)||kind!=="miss"));
     if(!candidates.length)return;
-    const n=candidates.sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
-    const delta=Math.abs(n.time-t);
+    const n=candidates.sort((a,b)=>Math.abs(noteTime(a)-t)-Math.abs(noteTime(b)-t))[0];
+    const delta=Math.abs(noteTime(n)-t);
     if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="ホールド";return;}
     n.done=true;n.hit=true;const grade=delta<.055?"パーフェクト":delta<.11?"グレート":"グッド";
     score+=grade==="パーフェクト"?1000:grade==="グレート"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
@@ -112,7 +128,7 @@
     notes.forEach(n=>{
       if(n.done)return;
       if(n.type==="hold"&&n.hit){if(holdActive?.note===n&&t-holdActive.started>=Math.max(.15,Number(n.duration)||0))releaseHold(n.lane);return;}
-      const y=field.clientHeight-60-(n.time-t)*310;
+      const y=field.clientHeight-60-(noteTime(n)-t)*310;
       if(y<-32)return;
       if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
       let el=field.querySelector('[data-note="'+n.id+'"]');
@@ -132,6 +148,7 @@
       const {data:old,error:readError}=await window.hoshiSupabase.from("hoshi_scores").select("score").eq("user_id",user.id).eq("difficulty",difficulty).maybeSingle();if(readError)throw readError;
       if(!old||result.score>old.score){const {error}=await window.hoshiSupabase.from("hoshi_scores").upsert(payload,{onConflict:"user_id,difficulty"});if(error)throw error;$("result-save").textContent="ベストスコアをランキングに保存しました。";}
       else $("result-save").textContent="今回のスコアは保存済みのベストスコアを更新しませんでした。";
+      await refreshHomeScore();
     }catch(error){console.error("スコア保存エラー",error);$("result-save").textContent="スコアを保存できませんでした。";}
   }
   function finishGame(){
@@ -148,13 +165,15 @@
   field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
   field?.addEventListener("pointerup",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));releaseHold(lane);});
   $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
-  $("song-card").addEventListener("click",()=>showView("difficulty-view"));
+  $("song-card")?.addEventListener("click",()=>showView("difficulty-view"));
   document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",()=>{selectDifficulty(b.dataset.difficulty);}));
   $("start-game").addEventListener("click",()=>startGame());
   $("game-back").addEventListener("click",quitGame);$("quit-game").addEventListener("click",quitGame);
   $("retry-game").addEventListener("click",()=>{showView("game-view");$("start-game").disabled=false;startGame();});
   $("result-home").addEventListener("click",()=>{showView("home-view");});
-  $("account-button").addEventListener("click",async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");});
+  const handleAccountClick=async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");};
+  $("account-button").addEventListener("click",handleAccountClick);
+  $("header-account-button")?.addEventListener("click",handleAccountClick);
   document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;if(chart?.difficulty){difficulty=chart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}showView("game-view");$("start-game").disabled=false;startGame(chart);});
   window.hoshiShowView=showView;window.hoshiStartGame=startGame;window.hoshiLoadCharts=loadCharts;
