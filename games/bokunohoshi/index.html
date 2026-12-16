@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
   <title>☆ 僕の星 ☆</title>
-  <link rel="stylesheet" href="./style.css?v=9">
+  <link rel="stylesheet" href="./style.css?v=10">
 </head>
 <body>
 
@@ -18,11 +18,25 @@
 </div></section>
 
     <section class="view" id="difficulty-view">
-      <div class="difficulty-select-screen"><button class="back-link difficulty-back" data-view="home-view">もどる</button><img class="difficulty-logo" src="./game-logo.png" alt="僕の星"><h1>どのコースで あそぶ？</h1><div class="difficulty-grid">
-        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-spark">✦</span><strong>かんたん</strong><small>ゆっくり</small><span class="difficulty-arrow">›</span></button>
-        <button class="difficulty-card normal" data-difficulty="medium"><span class="difficulty-spark">✧</span><strong>ふつう</strong><small>ふつう</small><span class="difficulty-arrow">›</span></button>
-        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-spark">✦</span><strong>むずかしい</strong><small>はやい</small><span class="difficulty-arrow">›</span></button>
-      </div><p class="page-note" id="difficulty-state">コースをえらんでね。</p></div>
+      <div class="dual-console difficulty-console">
+        <section class="console-screen upper-screen" aria-label="トップスクリーン">
+          <div class="screen-inner difficulty-upper">
+            <img class="difficulty-logo" src="./game-logo.png" alt="僕の星">
+            <h1>どのコースで あそぶ？</h1>
+          </div>
+        </section>
+        <section class="console-screen lower-screen" aria-label="タッチスクリーン">
+          <div class="screen-inner difficulty-lower">
+            <button class="back-link difficulty-back" data-view="home-view">もどる</button>
+            <div class="difficulty-grid">
+              <button class="difficulty-card easy" data-difficulty="easy"><strong>かんたん</strong><small>ゆっくり</small><span class="difficulty-arrow">›</span></button>
+              <button class="difficulty-card normal" data-difficulty="medium"><strong>ふつう</strong><small>ふつう</small><span class="difficulty-arrow">›</span></button>
+              <button class="difficulty-card hard" data-difficulty="hard"><strong>むずかしい</strong><small>はやい</small><span class="difficulty-arrow">›</span></button>
+            </div>
+            <p class="page-note" id="difficulty-state">コースをえらんでね。</p>
+          </div>
+        </section>
+      </div>
     </section>
 
     <section class="view" id="game-view"><div class="dual-console play-console">
