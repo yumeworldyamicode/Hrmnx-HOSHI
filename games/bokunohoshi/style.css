@@ -245,3 +245,102 @@ button,.file-button,.soft-button,.wide-button,.tool,.danger-button,.ranking-tab,
  background:#fff!important;color:#F3C3F3!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important
 }
 button:focus-visible,a:focus-visible{outline:2px solid #F3C3F3;outline-offset:3px}
+
+
+/* HOSHI 480p low-resolution dual-screen revision */
+html,body{
+  width:100%;
+  min-height:100%;
+  margin:0;
+  background:#000!important;
+  color:#fff;
+}
+body{
+  min-height:100svh;
+  overflow-x:hidden;
+  background:#000!important;
+}
+.site-main{
+  width:100%!important;
+  max-width:none!important;
+  min-height:100svh!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid;
+  place-items:center;
+  background:#000!important;
+}
+.view.active{
+  width:100%;
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  background:#000!important;
+}
+.dual-console{
+  width:min(854px,100vw);
+  height:min(480px,56.206vw,100svh);
+  max-height:480px;
+  margin:auto;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  gap:0;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.dual-console::before{display:none!important}
+.console-screen{
+  position:relative;
+  display:block;
+  flex:none;
+  overflow:hidden;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:#000!important;
+}
+.console-screen.upper-screen{
+  width:100%;
+  height:48%;
+  aspect-ratio:auto;
+}
+.console-screen.lower-screen{
+  width:70%;
+  height:42%;
+  min-height:0;
+  aspect-ratio:auto;
+}
+.screen-inner{
+  padding:8px;
+  image-rendering:pixelated;
+}
+.home-upper,.home-lower,.play-upper,.play-lower{
+  background:#000!important;
+}
+.game-logo,.play-logo,.difficulty-logo,.home-bear{
+  image-rendering:pixelated;
+}
+.playfield{
+  image-rendering:pixelated;
+  background:#090909!important;
+  border:1px solid #222!important;
+  border-radius:0!important;
+}
+.lane-guides i{border-color:#292929}
+.lane-keys{background:#000}
+.lane-keys span{border-color:#292929}
+@media(max-width:620px){
+  .dual-console{
+    width:100vw;
+    height:min(480px,56.206vw,100svh);
+  }
+  .console-screen.upper-screen{width:100%;height:48%}
+  .console-screen.lower-screen{width:70%;height:42%;min-height:0}
+  .screen-inner{padding:5px}
+  .playfield{min-height:0;height:100%}
+}
