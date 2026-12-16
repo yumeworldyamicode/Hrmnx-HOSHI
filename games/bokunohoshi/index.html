@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f3c3f3">
+  <meta name="theme-color" content="#050505">
   <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
   <title>☆ 僕の星 ☆</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,16 +12,6 @@
   <link rel="stylesheet" href="./style.css?v=5">
 </head>
 <body>
-  <div class="star-field" aria-hidden="true"><span>☆</span><span>✦</span><span>✧</span><span>☆</span><span>✦</span><span>✧</span></div>
-  <header class="topbar">
-    <a class="wordmark" href="./index.html" aria-label="僕の星 ホーム"><span class="wordmark-star">☆</span><span>僕の星</span><span class="wordmark-star">☆</span></a>
-    <nav class="topnav" aria-label="メインメニュー">
-      <button class="nav-link active" data-view="home-view">ホーム</button>
-      <a class="nav-link" href="./leaderboard.html">ランキング</a>
-      <button class="nav-link staff-only" id="editor-nav" data-view="editor-view" hidden>譜面エディター</button>
-    </nav>
-    <div class="account-area"><span id="welcome-name">ようこそ！</span><button id="header-account-button" class="account-button">ログイン</button></div>
-  </header>
 
   <main class="site-main">
     <section class="view active" id="home-view" aria-label="僕の星 ホーム">
@@ -101,7 +91,6 @@
       <p class="staff-notice" id="staff-notice">譜面の編集には Nemawashi の従業員アカウントが必要です。</p>
     </section>
   </main>
-  <footer class="site-footer"><span>☆ 僕の星 ☆</span><span>HOSHI · OCO DISTRIBUTION</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
   <script src="./hoshi-auth.js?v=1"></script><script src="./game.js?v=5" defer></script><script src="./chart-editor.js?v=3" defer></script>
 </body></html>
