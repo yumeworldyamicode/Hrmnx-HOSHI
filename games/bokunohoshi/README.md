@@ -28,4 +28,4 @@ Think2Wink と同じ Hrmnx アカウント引き継ぎ方式を使用します�
 
 ## データベース
 
-`database/001-boku-no-hoshi.sql` に、譜面・スコア・ゲームプレイ記録のテーブル、RLS ポリシー、初期３譜面を作成する SQL を置いています。
+`database/001-boku-no-hoshi.sql` と `database/002-hoshi-medium-difficulty.sql` に、譜面・スコア・ゲームプレイ記録のテーブル、RLS ポリシー、３段階の難易度を設定する SQL を置いています。
