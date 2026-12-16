@@ -142,3 +142,100 @@ body:has(#home-view.active) #home-view,body:has(#game-view.active) #game-view{di
  .game-controls{gap:5px}
  .game-controls span{font-size:7px;line-height:1.2}
 }
+
+
+/* 480p presentation: two clean LCD areas floating on pure black */
+:root{--hoshi-pink:#F3C3F3;--hoshi-font:"LINE Seed JP",sans-serif}
+html,body{background:#000!important;color:#fff;min-height:100%;font-family:var(--hoshi-font)!important}
+body,button,input,select,textarea,a,*{font-family:var(--hoshi-font)!important}
+body{margin:0;min-height:100svh;background:#000!important;overflow-x:hidden}
+.site-main{width:100%!important;max-width:none!important;min-height:100svh!important;padding:0!important;margin:0!important;display:grid;place-items:center}
+.view.active{width:100%;min-height:100svh;display:grid;place-items:center}
+.dual-console{width:min(854px,100vw);height:480px;max-height:100svh;margin:auto;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;position:relative}
+.dual-console:before{display:none!important}
+.console-screen{position:relative;display:block;flex:none;overflow:hidden;border:0!important;border-radius:0!important;box-shadow:none!important;width:100%;height:240px;aspect-ratio:auto}
+.upper-screen{height:240px;width:100%;background:#000}
+.lower-screen{height:240px;width:75%;background:#000}
+.screen-inner{position:absolute;inset:0;padding:12px}
+.home-upper,.play-upper{background:#000!important}
+.home-lower,.play-lower{background:#000!important}
+.game-logo{width:min(52%,440px);max-height:78%;filter:none}
+.home-status-row{gap:8px}
+.pixel-panel{background:#fff;border:0;border-radius:999px;box-shadow:none;min-height:34px;padding:5px 13px;color:var(--hoshi-pink)}
+.pixel-panel small{color:var(--hoshi-pink);font-size:10px}
+.pixel-panel strong,.welcome-panel span{color:var(--hoshi-pink)}
+.score-panel{min-width:24%}
+.home-character-stage{grid-template-columns:.85fr 1.3fr .85fr;align-items:end;padding:0 2%;gap:8px}
+.home-bear{max-height:180px;filter:none}
+.home-menu{gap:10px;padding-bottom:3%}
+.menu-intro{color:#fff;font-size:13px}
+.pixel-button,.big-pill,.account-button,.difficulty-card,.ranking-tab,.back-link,.soft-button,.wide-button,.tool,.danger-button,.file-button{
+ background:#fff!important;color:var(--hoshi-pink)!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-shadow:none!important;
+ font-family:var(--hoshi-font)!important;font-weight:700;transition:transform .12s ease,filter .12s ease
+}
+.pixel-button:hover,.big-pill:hover,.account-button:hover,.difficulty-card:hover,.ranking-tab:hover{filter:brightness(.97);transform:translateY(-1px)}
+.pixel-button:active,.big-pill:active,.account-button:active,.difficulty-card:active{transform:scale(.97)}
+.account-pixel{padding:7px 15px}
+.main-menu-button{min-height:46px;padding:8px 17px;font-size:14px}
+.main-menu-button small{display:none}
+.button-mark{color:var(--hoshi-pink)}
+.bottom-screen-note{color:#fff}
+.difficulty-select-screen{width:min(640px,100%);height:100svh;min-height:480px;max-height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:26px 18px;text-align:center;background:#000}
+.difficulty-back{align-self:flex-start;padding:9px 22px}
+.difficulty-logo{width:min(250px,55vw);height:100px;object-fit:contain}
+.difficulty-select-screen h1{margin:0;color:#fff;font-size:clamp(20px,3vw,28px);font-weight:700}
+.difficulty-grid{width:min(440px,100%);display:flex;flex-direction:column;gap:13px;margin:0}
+.difficulty-card{min-height:62px;padding:12px 24px;display:grid;grid-template-columns:38px 1fr auto 25px;align-items:center;gap:12px;text-align:left;background:#fff!important;color:var(--hoshi-pink)!important}
+.difficulty-card:after{display:none}
+.difficulty-card strong{font-size:17px;margin:0;color:var(--hoshi-pink)}
+.difficulty-card small{font-size:11px;letter-spacing:0;color:var(--hoshi-pink)}
+.difficulty-spark{font-size:20px;color:var(--hoshi-pink)}
+.difficulty-arrow{position:static;font-size:24px;color:var(--hoshi-pink)}
+.page-note{color:#fff;text-align:center}
+.play-upper{justify-content:flex-start}
+.play-logo{width:150px;max-height:65px;top:8px;right:10px;filter:none}
+.game-back-pixel{top:8px;left:8px;padding:8px 18px}
+.play-status-strip{color:#fff;margin:6px auto 10px}
+.play-status-strip strong{background:#fff;color:var(--hoshi-pink);border:0;border-radius:999px;padding:5px 14px}
+.game-stats{width:min(440px,80%);background:transparent;border:0;box-shadow:none;color:#fff;padding:6px}
+.game-stats small{color:#fff}
+.game-stats strong{color:var(--hoshi-pink)}
+.judgement{color:#fff}
+.play-lower{gap:8px}
+.playfield{width:100%;height:100%;max-width:460px;min-height:0;flex:1;margin:auto;border:0;border-radius:0;background:#111;box-shadow:none}
+.lane-guides i{border-color:#333;background:#151515}
+.lane-guides i:nth-child(odd){background:#191919}
+.hit-line{background:#fff;box-shadow:0 0 8px #F3C3F3}
+.lane-keys{background:#000}
+.lane-keys span{color:#fff;border-color:#333}
+.note{width:54px;height:18px;border:0;border-radius:999px;background:#F3C3F3;box-shadow:0 0 10px #F3C3F377}
+.note.hold{background:#fff;box-shadow:0 0 12px #F3C3F3aa;border-radius:12px}
+.note.flick,.note.left,.note.right{background:#fff;border:0}
+.game-controls{justify-content:center;padding:0;min-height:25px}
+.game-controls span{color:#aaa}
+.quit-pixel{padding:5px 20px}
+.countdown{position:absolute;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:clamp(42px,8vw,82px);font-weight:900;text-shadow:0 0 22px #F3C3F3;pointer-events:none}
+.countdown:empty{display:none}
+.result-card,.page-heading,.editor-layout,.editor-toolbar,.staff-notice{font-family:var(--hoshi-font)!important}
+.result-card{background:#000;color:#fff;border:0;box-shadow:none}
+.result-card h1,.result-card h2,.result-stats strong,.result-score strong{color:#fff}
+.result-card .big-pill,.result-actions .back-link{background:#fff;color:#F3C3F3}
+@media(max-width:620px){
+ .dual-console{width:100vw;height:min(480px,100svh);justify-content:space-evenly}
+ .console-screen.upper-screen{height:auto;aspect-ratio:854/240;width:100%}
+ .console-screen.lower-screen{height:auto;aspect-ratio:640/240;width:75%}
+ .screen-inner{padding:6px}
+ .home-bear{max-height:100%;min-height:0}
+ .home-status-row{gap:4px}
+ .pixel-panel{min-height:28px;padding:3px 8px}
+ .pixel-panel small{font-size:8px}
+ .pixel-panel strong{font-size:11px}
+ .main-menu-button{min-height:34px;padding:5px 9px;font-size:11px}
+ .home-menu{gap:6px}
+ .menu-intro{font-size:10px}
+ .difficulty-select-screen{min-height:100svh;gap:18px}
+ .difficulty-card{min-height:56px}
+ .play-console .console-screen.lower-screen{width:88%;aspect-ratio:640/240}
+ .playfield{height:100%}
+ .game-stats{width:96%}
+}
