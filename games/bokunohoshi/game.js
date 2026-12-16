@@ -9,7 +9,8 @@
   const views=["home-view","difficulty-view","game-view","result-view","editor-view"];
   let charts={},difficulty="medium",chart=null,notes=[],audio=null,stream=null,streamRecorded=false;
   let running=false,raf=0,startAt=0,score=0,combo=0,maxCombo=0,hits=0,judged=0,holdActive=null,lastRecordTry=0;
-  let lastResult=null,gameStartTime=0,countdownRun=0;\n  const NOTE_SPEED=430,NOTE_LEAD_IN=1.65;
+  let lastResult=null,gameStartTime=0,countdownRun=0;
+  const NOTE_SPEED=430,NOTE_LEAD_IN=1.65;
   const field=$("playfield");
   let uiAudioContext=null;
   function playUiSound(kind="pop"){
