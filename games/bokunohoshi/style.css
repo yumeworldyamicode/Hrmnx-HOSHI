@@ -92,3 +92,53 @@ body:has(#home-view.active) #home-view,body:has(#game-view.active) #game-view{wi
 .start-pixel{background:linear-gradient(#fff5d8,#f5c5d8);min-width:110px}.quit-pixel{min-width:72px}
 @media(max-width:620px){body:has(#home-view.active) .site-main,body:has(#game-view.active) .site-main{padding:7px}.dual-console{padding:7px;border-width:3px;border-radius:13px;gap:7px}.console-screen{border-width:3px}.upper-screen{aspect-ratio:16/8.2}.lower-screen{aspect-ratio:16/9;min-height:190px}.home-status-row{gap:4px}.pixel-panel{padding:4px 6px;min-height:36px}.score-panel{min-width:24%}.welcome-panel{gap:3px}.welcome-panel small{display:none}.account-pixel{padding:5px 6px}.home-character-stage{grid-template-columns:.8fr 1.3fr .8fr;padding:0;gap:0}.home-bear{max-height:130px}.home-menu{gap:6px;padding-bottom:8%}.main-menu-button{min-height:37px;padding:5px 4px;gap:4px}.main-menu-button small{display:none}.play-console .upper-screen{aspect-ratio:16/8.2}.play-console .lower-screen{aspect-ratio:16/9;min-height:210px}.play-logo{width:30%;top:3%;right:2%}.play-status-strip{margin:8% 0 2%;gap:6px}.game-stats{width:90%}.game-back-pixel{top:3%;left:2%}.play-lower .game-controls{flex-wrap:nowrap}.game-controls span{max-width:45%;line-height:1.25}}
 @media(min-width:1000px){.dual-console{max-width:1120px}.home-character-stage{padding:0 5%}}
+
+
+/* REAL HANDHELD MODE — no browser-page framing */
+:root{color-scheme:dark;--lcd-ink:#65475f}
+html,body{margin:0;min-height:100%;background:#050505!important}
+body{min-height:100svh;background:#050505!important;color:#eee;font-family:"Noto Sans JP",sans-serif;overflow-x:hidden}
+.topbar,.site-footer,.star-field{display:none!important}
+.site-main{width:100%!important;max-width:none!important;min-height:100svh;margin:0!important;padding:clamp(12px,3vh,32px) 10px!important;display:grid;place-items:center}
+.view.active{width:100%;min-height:0}
+body:has(#home-view.active) .site-main,body:has(#game-view.active) .site-main{min-height:100svh;display:grid;place-items:center}
+body:has(#home-view.active) #home-view,body:has(#game-view.active) #game-view{display:grid;place-items:center}
+.dual-console{width:min(560px,94vw);margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.2vw,20px);padding:clamp(15px,3vw,26px) clamp(12px,3vw,24px) clamp(22px,4vw,34px);background:linear-gradient(105deg,#242424,#090909 18%,#1b1b1b 50%,#080808 82%,#292929);border:1px solid #444;border-radius:34px 34px 46px 46px;box-shadow:inset 0 2px 2px #ffffff24,inset 0 -5px 9px #000,0 22px 65px #000;position:relative}
+.dual-console:before{content:"";position:absolute;top:10px;left:50%;transform:translateX(-50%);width:38px;height:3px;border-radius:4px;background:#444;box-shadow:0 1px 2px #000}
+.console-screen{position:relative;overflow:hidden;border:clamp(7px,1.2vw,10px) solid #080808;border-radius:5px;box-shadow:inset 0 0 0 1px #555,0 0 0 1px #303030,0 2px 4px #000;background:#080808;width:100%}
+.upper-screen{width:100%;aspect-ratio:5/3;min-height:0;background:#111}
+.lower-screen{width:82%;aspect-ratio:4/3;min-height:0;background:#111}
+.screen-inner{position:absolute;inset:0;padding:clamp(9px,1.8vw,16px)}
+.home-upper{background:url("./background.png") center/cover}
+.home-lower{background:#fff0e7 url("./background.png") center/cover}
+.play-upper{background:url("./background.png") center/cover}
+.play-lower{background:#fff1e9 url("./background.png") center/cover}
+.home-character-stage{grid-template-columns:.8fr 1.25fr .8fr;padding:0 1%;gap:0}
+.home-bear{max-height:100%;min-height:0}
+.home-menu{gap:clamp(7px,1.3vw,12px);padding-bottom:4%}
+.main-menu-button{min-height:clamp(42px,6vw,58px)}
+.home-status-row{gap:5px}
+.pixel-panel{min-height:38px;padding:4px 7px}
+.score-panel{min-width:24%}
+.playfield{border-radius:2px}
+@media(max-width:620px){
+ .site-main{padding:10px 0!important}
+ .dual-console{width:min(100vw - 14px,560px);padding:16px 9px 22px;border-radius:25px 25px 34px 34px;gap:12px}
+ .upper-screen{width:100%;aspect-ratio:5/3}
+ .lower-screen{width:88%;aspect-ratio:4/3;min-height:0}
+ .console-screen{border-width:7px}
+ .screen-inner{padding:8px}
+ .home-status-row{gap:3px}
+ .pixel-panel{min-height:32px;padding:3px 4px}
+ .home-character-stage{grid-template-columns:.72fr 1.4fr .72fr}
+ .home-bear{max-height:100%;width:100%}
+ .home-menu{gap:6px;padding-bottom:3%}
+ .main-menu-button{min-height:38px;font-size:clamp(10px,2.7vw,14px)}
+ .bottom-screen-note{font-size:8px}
+ .play-console .upper-screen{aspect-ratio:5/3}
+ .play-console .lower-screen{aspect-ratio:4/3;min-height:0}
+ .play-status-strip{margin:5% 0 2%;gap:5px}
+ .game-stats{width:94%}
+ .game-controls{gap:5px}
+ .game-controls span{font-size:7px;line-height:1.2}
+}
