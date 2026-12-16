@@ -6,33 +6,28 @@
   <meta name="theme-color" content="#050505">
   <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
   <title>☆ 僕の星 ☆</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
 </head>
 <body>
 
   <main class="site-main">
     <section class="view active" id="home-view" aria-label="僕の星 ホーム">
 <div class="dual-console home-console">
-<section class="console-screen upper-screen" aria-label="トップスクリーン"><div class="screen-inner home-upper"><div class="upper-caption">☆ ほしのせかいへ ようこそ ☆</div><img class="game-logo" src="./game-logo.png" alt="僕の星"><div class="upper-stars" aria-hidden="true">☆　✧　☆　✧　☆</div><div class="upper-footer"><span>YOUR LITTLE STAR WORLD</span><span>© HOSHI</span></div></div></section>
-<section class="console-screen lower-screen" aria-label="タッチスクリーン"><div class="screen-inner home-lower"><div class="home-status-row"><div class="pixel-panel score-panel"><small>BEST SCORE</small><strong id="home-score" aria-live="polite">0000000</strong></div><div class="pixel-panel welcome-panel"><small>ようこそ！</small><strong id="player-name">星の旅人</strong><span>さん</span></div><button class="pixel-button account-pixel" id="account-button" type="button">アカウント</button></div><div class="home-character-stage"><img class="home-bear bear-one" src="./bear-1.png" alt="くま 1" draggable="false"><div class="home-menu"><p class="menu-intro">なにをして あそぶ？</p><button class="pixel-button main-menu-button" id="open-play" type="button"><span class="button-mark">★</span><span>ゲーム スタート！</span><small>PLAY</small></button><a class="pixel-button main-menu-button ranking-menu-button" href="./leaderboard.html"><span class="button-mark">♪</span><span>ランキング</span><small>RANKING</small></a></div><img class="home-bear bear-two" src="./bear-2.png" alt="くま 2" draggable="false"></div><div class="bottom-screen-note">タッチして えらんでね！</div></div></section>
+<section class="console-screen upper-screen" aria-label="トップスクリーン"><div class="screen-inner home-upper"><img class="game-logo" src="./game-logo.png" alt="僕の星"></div></section>
+<section class="console-screen lower-screen" aria-label="タッチスクリーン"><div class="screen-inner home-lower"><div class="home-status-row"><div class="pixel-panel score-panel"><small>ベストスコア</small><strong id="home-score" aria-live="polite">0000000</strong></div><div class="pixel-panel welcome-panel"><small>ようこそ</small><strong id="player-name">星の旅人</strong><span>さん</span></div><button class="pixel-button account-pixel" id="account-button" type="button">アカウント</button></div><div class="home-character-stage"><img class="home-bear bear-one" src="./bear-1.png" alt="くま 1" draggable="false"><div class="home-menu"><p class="menu-intro">なにをして あそぶ？</p><button class="pixel-button main-menu-button" id="open-play" type="button"><span class="button-mark">★</span><span>ゲーム スタート！</span></button><a class="pixel-button main-menu-button ranking-menu-button" href="./leaderboard.html"><span class="button-mark">♪</span><span>ランキング</span></a></div><img class="home-bear bear-two" src="./bear-2.png" alt="くま 2" draggable="false"></div><div class="bottom-screen-note">タッチして えらんでね！</div></div></section>
 </div></section>
 
     <section class="view" id="difficulty-view">
-      <div class="page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">HOSHI</p><h1>難易度を選ぼう</h1><p>自分に合った譜面を選んでね。</p></div>
-      <div class="difficulty-grid">
-        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-number">01</span><strong>かんたん</strong><small>初級</small><span class="difficulty-arrow">☆</span></button>
-        <button class="difficulty-card normal" data-difficulty="medium"><span class="difficulty-number">02</span><strong>ふつう</strong><small>中級</small><span class="difficulty-arrow">☆</span></button>
-        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-number">03</span><strong>むずかしい</strong><small>上級</small><span class="difficulty-arrow">☆</span></button>
-      </div>
-      <p class="page-note" id="difficulty-state">譜面を読み込んでいます。</p>
+      <div class="difficulty-select-screen"><button class="back-link difficulty-back" data-view="home-view">もどる</button><img class="difficulty-logo" src="./game-logo.png" alt="僕の星"><h1>どのコースで あそぶ？</h1><div class="difficulty-grid">
+        <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-spark">✦</span><strong>かんたん</strong><small>ゆっくり</small><span class="difficulty-arrow">›</span></button>
+        <button class="difficulty-card normal" data-difficulty="medium"><span class="difficulty-spark">✧</span><strong>ふつう</strong><small>ふつう</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-spark">✦</span><strong>むずかしい</strong><small>はやい</small><span class="difficulty-arrow">☆</span></button>
+      </div><p class="page-note" id="difficulty-state">コースをえらんでね。</p></div>
     </section>
 
     <section class="view" id="game-view"><div class="dual-console play-console">
-<section class="console-screen upper-screen"><div class="screen-inner play-upper"><button class="back-link game-back-pixel" id="game-back">← もどる</button><img class="play-logo" src="./game-logo.png" alt="僕の星"><div class="play-status-strip"><span>HOSHI SONG</span><strong id="game-difficulty">ふつう</strong><span id="game-state-label">準備中</span></div><div class="game-stats"><div><small>スコア</small><strong id="score">0000000</strong></div><div><small>コンボ</small><strong id="combo">0</strong></div><div><small>せいど</small><strong id="accuracy">—</strong></div></div><div class="judgement" id="judgement">じゅんび OK！</div><div class="upper-footer"><span>☆ がんばってね！ ☆</span><span>HOSHI</span></div></div></section>
-<section class="console-screen lower-screen"><div class="screen-inner play-lower"><div class="playfield" id="playfield"><div class="lane-guides"><i></i><i></i><i></i><i></i></div><div class="hit-line"></div><div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div></div><div class="game-controls"><button class="pixel-button start-pixel" id="start-game">スタート！</button><span>Ｄ・Ｆ・Ｊ・Ｋ キー または レーンをタッチ</span><button class="pixel-button quit-pixel" id="quit-game">やめる</button></div></div></section>
+<section class="console-screen upper-screen"><div class="screen-inner play-upper"><button class="back-link game-back-pixel" id="game-back">← もどる</button><img class="play-logo" src="./game-logo.png" alt="僕の星"><div class="play-status-strip"><strong id="game-difficulty">ふつう</strong><span id="game-state-label">準備中</span></div><div class="game-stats"><div><small>スコア</small><strong id="score">0000000</strong></div><div><small>コンボ</small><strong id="combo">0</strong></div><div><small>せいど</small><strong id="accuracy">—</strong></div></div><div class="judgement" id="judgement">じゅんび OK！</div></div></section>
+<section class="console-screen lower-screen"><div class="screen-inner play-lower"><div class="countdown" id="countdown" aria-live="assertive"></div><div class="playfield" id="playfield"><div class="lane-guides"><i></i><i></i><i></i><i></i></div><div class="hit-line"></div><div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div></div><div class="game-controls"><span>Ｄ・Ｆ・Ｊ・Ｋ キー または レーンをタッチ</span><button class="pixel-button quit-pixel" id="quit-game">やめる</button></div></div></section>
 </div></section>
 
     <section class="view result-view" id="result-view">
@@ -92,5 +87,5 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
-  <script src="./hoshi-auth.js?v=1"></script><script src="./game.js?v=5" defer></script><script src="./chart-editor.js?v=3" defer></script>
+  <script src="./hoshi-auth.js?v=1"></script><script src="./game.js?v=6" defer></script><script src="./chart-editor.js?v=3" defer></script>
 </body></html>
