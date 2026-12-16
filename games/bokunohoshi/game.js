@@ -30,7 +30,7 @@
     $("account-button").textContent=user?"ログアウト":"ログイン";
     $("editor-nav").hidden=!window.hoshiAuth?.isEmployee;
   }
-  function selectDifficulty(key){difficulty=key;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を準備中";$("judgement").textContent="準備完了";$("start-game").disabled=false;}
+  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="準備完了";$("start-game").disabled=true;await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;$("game-state-label").textContent=chart?.notes?.length?"スタートできます":"この難易度の譜面はまだありません";$("start-game").disabled=false;}
   async function loadOcoAudio(){
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
@@ -58,9 +58,10 @@
     if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="この難易度の譜面はまだありません";return;}
     resetRun();$("start-game").disabled=true;$("game-state-label").textContent="音源を読み込んでいます";
     try{
-      await logGamePlay();
+      await window.hoshiAuthReady;
       const player=await loadOcoAudio();
       await player.play();
+      await logGamePlay();
       startAt=performance.now();gameStartTime=Date.now();running=true;$("game-state-label").textContent="プレイ中";$("judgement").textContent="";frame();
     }catch(error){console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";$("start-game").disabled=false;}
   }
