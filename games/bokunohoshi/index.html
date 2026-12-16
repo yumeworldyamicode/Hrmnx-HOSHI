@@ -59,7 +59,7 @@
       <div class="page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">HOSHI</p><h1>難易度を選ぼう</h1><p>自分に合った譜面を選んでね。</p></div>
       <div class="difficulty-grid">
         <button class="difficulty-card easy" data-difficulty="easy"><span class="difficulty-number">01</span><strong>かんたん</strong><small>初級</small><span class="difficulty-arrow">☆</span></button>
-        <button class="difficulty-card normal" data-difficulty="normal"><span class="difficulty-number">02</span><strong>ふつう</strong><small>中級</small><span class="difficulty-arrow">☆</span></button>
+        <button class="difficulty-card normal" data-difficulty="medium"><span class="difficulty-number">02</span><strong>ふつう</strong><small>中級</small><span class="difficulty-arrow">☆</span></button>
         <button class="difficulty-card hard" data-difficulty="hard"><span class="difficulty-number">03</span><strong>むずかしい</strong><small>上級</small><span class="difficulty-arrow">☆</span></button>
       </div>
       <p class="page-note" id="difficulty-state">譜面を読み込んでいます。</p>
@@ -101,7 +101,7 @@
       <div class="editor-layout">
         <aside class="editor-sidebar">
           <div class="editor-card"><h3>譜面の設定</h3>
-            <label>難易度<select id="difficulty"><option value="easy">かんたん</option><option value="normal" selected>ふつう</option><option value="hard">むずかしい</option></select></label>
+            <label>難易度<select id="difficulty"><option value="easy">かんたん</option><option value="medium" selected>ふつう</option><option value="hard">むずかしい</option></select></label>
             <div class="field-pair"><label>BPM<input id="bpm" type="number" min="1" max="400" value="120"></label><label>オフセット (ms)<input id="offset" type="number" value="0" step="1"></label></div>
             <label>グリッド<select id="subdivision"><option value="1">４分音符</option><option value="2">８分音符</option><option value="3">12分割</option><option value="4">16分音符</option></select></label>
           </div>
