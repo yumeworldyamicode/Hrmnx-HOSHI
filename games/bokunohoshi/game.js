@@ -27,7 +27,7 @@
     }catch(error){console.debug("UI sound unavailable",error);}
   }
   document.addEventListener("click",event=>{const target=event.target.closest("button,a,[role=button]");if(target&&!target.disabled&&!target.hasAttribute("data-no-sound"))playUiSound("pop");},true);
-  function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo({top:0,behavior:"instant"});if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
+  function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
   async function loadCharts(){
     const state=$("difficulty-state");
