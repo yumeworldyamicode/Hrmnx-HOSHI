@@ -30,7 +30,7 @@
     $("account-button").textContent=user?"ログアウト":"ログイン";
     $("editor-nav").hidden=!window.hoshiAuth?.isEmployee;
   }
-  function selectDifficulty(key){difficulty=key;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を準備中";$("judgement").textContent="READY";$("start-game").disabled=false;}
+  function selectDifficulty(key){difficulty=key;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を準備中";$("judgement").textContent="準備完了";$("start-game").disabled=false;}
   async function loadOcoAudio(){
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
@@ -74,9 +74,9 @@
     if(!candidates.length)return;
     const n=candidates.sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
     const delta=Math.abs(n.time-t);
-    if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="HOLD";return;}
-    n.done=true;n.hit=true;const grade=delta<.055?"PERFECT":delta<.11?"GREAT":"GOOD";
-    score+=grade==="PERFECT"?1000:grade==="GREAT"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
+    if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="ホールド";return;}
+    n.done=true;n.hit=true;const grade=delta<.055?"パーフェクト":delta<.11?"グレート":"グッド";
+    score+=grade==="パーフェクト"?1000:grade==="グレート"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
     $("judgement").textContent=grade;updateStats();field.querySelector('[data-note="'+n.id+'"]')?.remove();
   }
   function releaseHold(lane){
@@ -84,7 +84,7 @@
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     const n=holdActive.note,required=Math.max(.15,Number(n.duration)||0);
     if(t-holdActive.started>=required*.72){n.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;$("judgement").textContent="PERFECT";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
-    else{n.done=true;combo=0;judged++;$("judgement").textContent="MISS";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
+    else{n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
     holdActive=null;updateStats();
   }
   function frame(){
