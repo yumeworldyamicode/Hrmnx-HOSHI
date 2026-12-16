@@ -9,7 +9,8 @@
   const views=["home-view","difficulty-view","game-view","result-view","editor-view"];
   let charts={},difficulty="medium",chart=null,notes=[],audio=null,stream=null,streamRecorded=false;
   let running=false,raf=0,startAt=0,score=0,combo=0,maxCombo=0,hits=0,judged=0,holdActive=null,lastRecordTry=0;
-  let lastResult=null,gameStartTime=0,countdownRun=0;
+  let lastResult=null,gameStartTime=0,countdownRun=0,lastFrameAt=0;
+  const TARGET_FPS=30,FRAME_INTERVAL=1000/TARGET_FPS;
   const NOTE_SPEED=430,NOTE_LEAD_IN=1.65;
   const field=$("playfield");
   let uiAudioContext=null;
@@ -145,7 +146,7 @@
       if(!await runCountdown())return;
       await player.play();
       await logGamePlay();
-      startAt=performance.now();gameStartTime=Date.now();running=true;$("game-state-label").textContent="プレイ中";frame();
+      startAt=performance.now();gameStartTime=Date.now();lastFrameAt=0;running=true;$("game-state-label").textContent="プレイ中";raf=requestAnimationFrame(frame);
     }catch(error){console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";}
   }
   function noteTime(n){return Number(n.time||0)+Number(chart?.offset||0)/1000+NOTE_LEAD_IN;}
@@ -172,8 +173,10 @@
     else{n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
     holdActive=null;updateStats();
   }
-  function frame(){
+  function frame(timestamp){
     if(!running)return;
+    if(timestamp-lastFrameAt<FRAME_INTERVAL){raf=requestAnimationFrame(frame);return;}
+    lastFrameAt=timestamp;
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     notes.forEach(n=>{
       if(n.done)return;
