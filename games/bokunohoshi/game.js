@@ -91,8 +91,8 @@
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     const candidates=notes.filter(n=>!n.done&&!n.hit&&n.lane===lane&&Math.abs(noteTime(n)-t)<.22&&(!["left","right","flick"].includes(n.type)||kind!=="miss"));
     if(!candidates.length)return;
-    const n=candidates.sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
-    const delta=Math.abs(n.time-t);
+    const n=candidates.sort((a,b)=>Math.abs(noteTime(a)-t)-Math.abs(noteTime(b)-t))[0];
+    const delta=Math.abs(noteTime(n)-t);
     if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="ホールド";return;}
     n.done=true;n.hit=true;const grade=delta<.055?"パーフェクト":delta<.11?"グレート":"グッド";
     score+=grade==="パーフェクト"?1000:grade==="グレート"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
