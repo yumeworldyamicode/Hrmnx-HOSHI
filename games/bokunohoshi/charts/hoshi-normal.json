@@ -1,0 +1,17 @@
+{
+  "format": "boku-no-hoshi-chart",
+  "version": 1,
+  "song": {
+    "title": "HOSHI",
+    "artist": "HOSHI",
+    "distribution": "OCO"
+  },
+  "difficulty": "Normal",
+  "bpm": 120,
+  "offset": 0,
+  "lanes": 4,
+  "audio": {
+    "duration": 0
+  },
+  "notes": []
+}
