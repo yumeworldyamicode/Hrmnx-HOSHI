@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id),audio=$("audio-player"),canvas=$("waveform"),ctx=canvas.getContext("2d");
  let audioBuffer=null,audioContext=null,duration=60,pxPerSec=100,selected=null,tool="tap",notes=[],dragging=null,nextId=0,bpm=120,offset=0,difficulty="medium",subdivision=1;
  const lanes=[...document.querySelectorAll(".lane")],laneWrap=$("lanes"),ruler=$("timeline-ruler"),timeline=$("timeline-scroll");
- const labels={easy:"かんたん",normal:"ふつう",hard:"むずかしい"};
+ const labels={easy:"かんたん",medium:"ふつう",hard:"むずかしい"};
  const fmt=t=>{const m=Math.floor(t/60),s=(t%60).toFixed(3).padStart(6,"0");return String(m).padStart(2,"0")+":"+s;};
  function staff(){return !!window.hoshiAuth?.isEmployee;}
  function sync(){bpm=Number($("bpm").value)||120;offset=Number($("offset").value)||0;difficulty=$("difficulty").value;subdivision=Number($("subdivision").value)||1;render();}
@@ -33,7 +33,7 @@
    if(existing){const n=notes.find(x=>x.id===existing.dataset.id);if(!n)return;selected=n.id;if(tool==="select"){dragging={id:n.id,startX:e.clientX,original:n.time,lane:i};lane.setPointerCapture(e.pointerId);}render();return;}
    if(tool==="select"){selected=null;render();return;}add(i,xToTime(e));
   });
-  lane.addEventListener("pointermove",e=>{if(!dragging)return;const n=notes.find(x=>x.id===dragging.id);if(!n)return;n.time=snap(dragging.original+(e.clientX-dragging.startX)/pxPerSec);n.lane=i;render();});
+  lane.addEventListener("pointermove",e=>{if(!dragging)return;const n=notes.find(x=>x.id===dragging.id);if(!n)return;n.time=snap(dragging.original+(e.clientX-dragging.startX)/pxPerSec);const rect=laneWrap.getBoundingClientRect();n.lane=Math.max(0,Math.min(3,Math.floor((e.clientY-rect.top)/72)));render();});
   lane.addEventListener("pointerup",()=>dragging=null);lane.addEventListener("pointercancel",()=>dragging=null);
  });
  document.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("active",x===b));}));
