@@ -55,7 +55,8 @@
       uiAudioContext ||= new AudioContext();
       if(uiAudioContext.state==="suspended")uiAudioContext.resume();
       const ctx=uiAudioContext,now=ctx.currentTime;
-      const tones=[{frequency:1480,delay:0,duration:.22,level:.105},{frequency:1976,delay:.025,duration:.25,level:.085},{frequency:2489,delay:.055,duration:.27,level:.065},{frequency:2960,delay:.09,duration:.3,level:.045}];
+      if(audio&&!audio.paused){audio.volume=.22;window.setTimeout(()=>{if(audio&&!audio.paused)audio.volume=.62;},360);}
+      const tones=[{frequency:1480,delay:0,duration:.22,level:.16},{frequency:1976,delay:.025,duration:.25,level:.14},{frequency:2489,delay:.055,duration:.27,level:.12},{frequency:2960,delay:.09,duration:.3,level:.09}];
       tones.forEach(({frequency,delay,duration,level})=>{
         const osc=ctx.createOscillator(),gain=ctx.createGain();
         osc.type="sine";
