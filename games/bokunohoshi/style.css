@@ -830,3 +830,18 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 @keyframes hoshi-circle-expand{from{clip-path:circle(0 at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%))}to{clip-path:circle(150% at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%))}}
 @keyframes hoshi-loading-pulse{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
 @media(prefers-reduced-motion:reduce){.hoshi-intro-screen.intro-running,.hoshi-intro-screen.intro-running .hoshi-intro-brand{animation-duration:2.5s!important}.hoshi-transition-overlay.hoshi-circle-loading,.hoshi-transition-overlay.hoshi-fade-through{animation-duration:250ms!important}.hoshi-shimmer-particle{animation-duration:.01ms!important}}
+
+/* Dedicated employee chart-authoring route */
+.chart-editor-route{background:#050505;color:#fff}.chart-authoring-main{width:min(1200px,96vw);margin:0 auto;padding:24px 0}
+.chart-auth-card,.chart-difficulty-picker{max-width:760px;margin:6vh auto;background:#101010;color:#fff;border:1px solid #444;border-radius:8px;padding:28px}
+.chart-auth-card h1,.chart-difficulty-picker h2{color:#fff}.chart-auth-card p,.chart-auth-card label{color:#eee}
+.chart-auth-card input{display:block;width:100%;margin-top:7px;padding:12px;background:#050505;color:#fff;border:1px solid #666;border-radius:4px}
+.chart-manual-signin{display:grid;gap:14px}.chart-auth-divider{text-align:center;color:#aaa;margin:20px 0}
+.chart-difficulty-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chart-difficulty-options .difficulty-card{min-height:110px;background:#151515;color:#fff;border:1px solid #777;border-radius:5px;cursor:pointer}
+.chart-back-difficulty{display:inline-block;margin:12px 0;color:#fff}.chart-editor-route #editor-view{display:block!important}
+.chart-editor-route [hidden]{display:none!important}.chart-editor-route .editor-page-heading,.chart-editor-route .editor-card,.chart-editor-route .editor-toolbar{color:#fff}
+.chart-editor-route .editor-card{background:#101010;border-color:#444}
+.chart-editor-route .chart-note.golden{background:linear-gradient(135deg,#fff9bd,#ffc400 48%,#ff8c00)!important;border:2px solid #fff4a8!important;box-shadow:0 0 8px #fff3a0,0 0 18px #ffc400,0 0 30px #ff9d00!important}
+.chart-editor-route .golden-tool{border-color:#ffd34d!important;color:#ffe27a!important}
+@media(max-width:650px){.chart-difficulty-options{grid-template-columns:1fr}.chart-auth-card{padding:18px}}
