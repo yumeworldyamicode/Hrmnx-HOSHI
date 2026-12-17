@@ -6,7 +6,7 @@
 
   // Keep the sign-in action available even if Supabase is slow or unavailable.
   window.hoshiSignIn = function(next) {
-    const callback = new URL("./auth.html", location.href);
+    const callback = new URL(location.pathname.includes("/charts/edit") ? "../../auth.html" : "./auth.html", location.href);
     callback.searchParams.set("next", next || "index.html");
     const kiki = new URL("https://kiki.hrmnx.site/logsignin.html");
     kiki.searchParams.set("next", callback.href);
@@ -36,7 +36,6 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   window.hoshiSupabase = client;
-
   function safeNext() {
     const next = params.get("next") || "index.html";
     try {
@@ -110,6 +109,7 @@
     if (loginButton) loginButton.disabled = false;
     return { user: null, profile: null, isEmployee: false };
   });
+  window.hoshiRefreshAuth = loadAuth;
   client.auth.onAuthStateChange(() => {
     Promise.resolve().then(loadAuth).catch(console.error);
   });
