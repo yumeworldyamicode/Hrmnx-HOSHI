@@ -55,8 +55,7 @@
       uiAudioContext ||= new AudioContext();
       if(uiAudioContext.state==="suspended")uiAudioContext.resume();
       const ctx=uiAudioContext,now=ctx.currentTime;
-      if(audio&&!audio.paused){audio.volume=.22;window.setTimeout(()=>{if(audio&&!audio.paused)audio.volume=.62;},360);}
-      const tones=[{frequency:1480,delay:0,duration:.22,level:.16},{frequency:1976,delay:.025,duration:.25,level:.14},{frequency:2489,delay:.055,duration:.27,level:.12},{frequency:2960,delay:.09,duration:.3,level:.09}];
+      const tones=[{frequency:1480,delay:0,duration:.22,level:.22},{frequency:1976,delay:.025,duration:.25,level:.19},{frequency:2489,delay:.055,duration:.27,level:.16},{frequency:2960,delay:.09,duration:.3,level:.13}];
       tones.forEach(({frequency,delay,duration,level})=>{
         const osc=ctx.createOscillator(),gain=ctx.createGain();
         osc.type="sine";
@@ -195,17 +194,32 @@
     if(!candidates.length)return;
     const n=candidates.sort((a,b)=>Math.abs(noteTime(a)-t)-Math.abs(noteTime(b)-t))[0];
     const delta=Math.abs(noteTime(n)-t);
-    if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="ホールド";return;}
+    if(n.type==="hold"&&kind==="down"){
+      n.hit=true;
+      holdActive={note:n,lane,started:t,endsAt:t+Math.max(.15,Number(n.duration)||0)};
+      $("judgement").textContent="ホールド！";
+      playUiSound("spark");
+      return;
+    }
     n.done=true;n.hit=true;const grade=delta<.055?"パーフェクト":delta<.11?"グレート":"グッド";
     score+=grade==="パーフェクト"?1000:grade==="グレート"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
     $("judgement").textContent=grade;playUiSound("spark");updateStats();field.querySelector('[data-note="'+n.id+'"]')?.remove();
   }
+  function completeHold(note){
+    if(!holdActive||holdActive.note!==note)return;
+    note.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
+    $("judgement").textContent="ホールド成功！";playUiSound("spark");
+    field.querySelector('[data-note="'+note.id+'"]')?.remove();
+    holdActive=null;updateStats();
+  }
   function releaseHold(lane){
     if(!holdActive||holdActive.lane!==lane)return;
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
-    const n=holdActive.note,required=Math.max(.15,Number(n.duration)||0);
-    if(t-holdActive.started>=required*.72){n.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;$("judgement").textContent="パーフェクト";playUiSound("spark");field.querySelector('[data-note="'+n.id+'"]')?.remove();}
-    else{n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();}
+    const note=holdActive.note;
+    if(t>=holdActive.endsAt-.025){completeHold(note);return;}
+    note.done=true;combo=0;judged++;
+    $("judgement").textContent="ホールド ミス";
+    field.querySelector('[data-note="'+note.id+'"]')?.remove();
     holdActive=null;updateStats();
   }
   function frame(timestamp){
@@ -215,14 +229,25 @@
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     notes.forEach(n=>{
       if(n.done)return;
-      if(n.type==="hold"&&n.hit){if(holdActive?.note===n&&t-holdActive.started>=Math.max(.15,Number(n.duration)||0))releaseHold(n.lane);return;}
+      const el=field.querySelector('[data-note="'+n.id+'"]');
+      if(n.type==="hold"&&n.hit){
+        if(holdActive?.note!==n)return;
+        const remaining=holdActive.endsAt-t;
+        if(remaining<=0){completeHold(n);return;}
+        if(el){const height=Math.max(8,remaining*NOTE_SPEED);el.style.height=height+"px";el.style.top=(field.clientHeight-60-height/2)+"px";}
+        return;
+      }
       const y=field.clientHeight-60-(noteTime(n)-t)*NOTE_SPEED;
       if(y<-32)return;
-      if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="ミス";field.querySelector('[data-note="'+n.id+'"]')?.remove();updateStats();return;}
-      let el=field.querySelector('[data-note="'+n.id+'"]');
-      if(!el){el=document.createElement("div");el.className="note "+n.type;el.dataset.note=n.id;field.append(el);}
-      el.style.left=((n.lane+.5)*25)+"%";el.style.top=y+"px";
-      if(n.type==="hold")el.style.height=Math.max(34,(Number(n.duration)||.5)*NOTE_SPEED*1.35)+"px";
+      if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="ミス";el?.remove();updateStats();return;}
+      const noteEl=el||document.createElement("div");
+      if(!el){noteEl.className="note "+n.type;noteEl.dataset.note=n.id;field.append(noteEl);}
+      noteEl.style.left=((n.lane+.5)*25)+"%";
+      if(n.type==="hold"){
+        const height=Math.max(28,(Number(n.duration)||.5)*NOTE_SPEED);
+        noteEl.style.height=height+"px";
+        noteEl.style.top=(y-height/2)+"px";
+      }else noteEl.style.top=y+"px";
     });
     recordOfficialStream();
     if(notes.every(n=>n.done)){finishGame();return;}
@@ -248,10 +273,12 @@
   }
   function quitGame(){countdownRun++;running=false;cancelAnimationFrame(raf);if(audio)audio.pause();$("countdown").textContent="";if(window.hoshiNavigate)window.hoshiNavigate("./leaderboard.html","black");else location.href="./leaderboard.html";}
   const keys={d:0,f:1,j:2,k:3};
+  let pointerHoldLane=null;
   document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();playTouchShimmer();spawnHitParticles((lane+.5)*field.clientWidth/4+field.getBoundingClientRect().left,field.getBoundingClientRect().bottom-60);judge(lane,"down");}});
   document.addEventListener("keyup",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined)releaseHold(lane);});
-  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));playTouchShimmer();spawnHitParticles(e.clientX,e.clientY);judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
-  field?.addEventListener("pointerup",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));releaseHold(lane);});
+  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));pointerHoldLane=lane;playTouchShimmer();spawnHitParticles(e.clientX,e.clientY);judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
+  field?.addEventListener("pointerup",()=>{if(pointerHoldLane!==null)releaseHold(pointerHoldLane);pointerHoldLane=null;});
+  field?.addEventListener("pointercancel",()=>{if(pointerHoldLane!==null)releaseHold(pointerHoldLane);pointerHoldLane=null;});
   $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
   $("song-card")?.addEventListener("click",()=>showView("difficulty-view"));
   document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",()=>{selectDifficulty(b.dataset.difficulty);}));
@@ -260,10 +287,11 @@
   $("retry-game").addEventListener("click",()=>{showView("game-view");startGame();});
   $("result-home").addEventListener("click",()=>{showView("home-view");});
   const handleAccountClick=async()=>{if(window.hoshiAuth?.user){await window.hoshiSupabase.auth.signOut();location.reload();}else window.hoshiSignIn("index.html");};
+  $("account-button").textContent=window.hoshiAuth?.user?"ログアウト":"KiKi でログイン";
   $("account-button").addEventListener("click",handleAccountClick);
   
   document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
   window.addEventListener("hoshi-test-chart",e=>{chart=e.detail;if(chart?.difficulty){difficulty=chart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}showView("game-view");startGame(chart);});
   window.hoshiShowView=showView;window.hoshiStartGame=startGame;window.hoshiLoadCharts=loadCharts;
-  window.hoshiAuthReady.then(()=>{refreshWelcome();loadCharts();});
+  window.hoshiAuthReady.then(()=>{refreshWelcome();loadCharts();const account=$("account-button");if(account)account.textContent=window.hoshiAuth?.user?"ログアウト":"KiKi でログイン";});
 })();
