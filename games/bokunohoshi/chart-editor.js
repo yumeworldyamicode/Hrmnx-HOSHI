@@ -18,7 +18,7 @@
  }
  function render(){
   setWidth();lanes.forEach(l=>l.replaceChildren());
-  notes.forEach(n=>{const el=document.createElement("div");el.className="chart-note "+n.type+(selected===n.id?" selected":"");el.dataset.id=n.id;el.style.left=n.time*pxPerSec+"px";if(n.type==="hold")el.style.width=Math.max(18,n.duration*pxPerSec)+"px";el.title=n.type+" · "+(n.lane+1)+" · "+fmt(n.time);lanes[n.lane].append(el);});
+  notes.forEach(n=>{const el=document.createElement("div");el.className="chart-note "+n.type+(n.golden?" golden":"")+(selected===n.id?" selected":"");el.dataset.id=n.id;el.style.left=n.time*pxPerSec+"px";if(n.type==="hold")el.style.width=Math.max(18,n.duration*pxPerSec)+"px";el.title=n.type+" · "+(n.lane+1)+" · "+fmt(n.time);lanes[n.lane].append(el);});
   $("note-count").textContent=notes.length+" ノーツ";$("delete-note").disabled=!selected;
   const n=notes.find(x=>x.id===selected),root=$("selected-details");root.replaceChildren();
   if(!n){root.textContent="ノーツを選択してください。";root.className="empty-note";return;}
@@ -27,7 +27,7 @@
  }
  function xToTime(e){const rect=laneWrap.getBoundingClientRect();return Math.max(0,(e.clientX-rect.left)/pxPerSec);}
  function snap(t){const beat=60/bpm/subdivision;return Math.max(0,Math.round(t/beat)*beat);}
- function add(lane,time){const n={id:"note-"+(++nextId),lane,time:snap(time),type:tool,duration:tool==="hold"?(Number($("hold-length").value)||2)*60/bpm:0};notes.push(n);selected=n.id;render();}
+ function add(lane,time){const golden=tool==="golden"||tool==="golden-hold";const hold=tool==="hold"||tool==="golden-hold";const n={id:"note-"+(++nextId),lane,time:snap(time),type:hold?"hold":"tap",golden,duration:hold?(Number($("hold-length").value)||2)*60/bpm:0};notes.push(n);selected=n.id;render();}
  lanes.forEach((lane,i)=>{
   lane.addEventListener("pointerdown",e=>{if(!staff())return;const existing=e.target.closest(".chart-note");
    if(existing){const n=notes.find(x=>x.id===existing.dataset.id);if(!n)return;selected=n.id;if(tool==="select"){dragging={id:n.id,startX:e.clientX,original:n.time,lane:i};lane.setPointerCapture(e.pointerId);}render();return;}
@@ -48,7 +48,8 @@
   try{const {data,error}=await window.hoshiSupabase.from("hoshi_charts").select("chart").eq("difficulty",difficulty).maybeSingle();if(error)throw error;const c=data?.chart||{};notes=Array.isArray(c.notes)?c.notes.map((n,i)=>({...n,id:"note-"+(++nextId)})):[];$("bpm").value=c.bpm||117.45;$("offset").value=c.offset||0;duration=Number(c.audio?.duration)||duration;selected=null;sync();}
   catch(error){console.error(error);$("staff-notice").textContent="譜面を読み込めませんでした。";}
  }
- $("save-chart").addEventListener("click",async()=>{if(!staff())return alert("Nemawashi の従業員のみ保存できます。");const button=$("save-chart");button.disabled=true;try{const chart=validateChart(chartData());const {error}=await window.hoshiSupabase.from("hoshi_charts").upsert({difficulty,chart,is_published:true,updated_by:window.hoshiAuth.user.id,updated_at:new Date().toISOString()},{onConflict:"difficulty"});if(error)throw error;alert(labels[difficulty]+" の譜面を保存しました。");window.hoshiLoadCharts?.();}catch(error){console.error(error);alert("保存できませんでした: "+error.message);}finally{button.disabled=false;}});
+ $("save-chart").addEventListener("click",async()=>{if(!staff())return alert("Nemawashi の従業員のみ保存できます。");const button=$("save-chart");button.disabled=true;try{const chart=validateChart(chartData());const {error}=await window.hoshiSupabase.from("hoshi_charts").upsert({difficulty,chart,is_published:false,updated_by:window.hoshiAuth.user.id,updated_at:new Date().toISOString()},{onConflict:"difficulty"});if(error)throw error;$("publish-status").textContent="下書きを保存しました。まだ公開されていません。";alert(labels[difficulty]+" の下書きを保存しました。");}catch(error){console.error(error);alert("保存できませんでした: "+error.message);}finally{button.disabled=false;}});
+ $("publish-chart").addEventListener("click",async()=>{if(!staff())return alert("Nemawashi の従業員のみ公開できます。");const button=$("publish-chart");button.disabled=true;try{const chart=validateChart(chartData());const saved=await window.hoshiSupabase.from("hoshi_charts").upsert({difficulty,chart,is_published:false,updated_by:window.hoshiAuth.user.id,updated_at:new Date().toISOString()},{onConflict:"difficulty"});if(saved.error)throw saved.error;const {error}=await window.hoshiSupabase.from("hoshi_charts").update({is_published:true,updated_at:new Date().toISOString()}).eq("difficulty",difficulty);if(error)throw error;$("publish-status").textContent="公開済み";alert(labels[difficulty]+" の譜面を公開しました。");window.hoshiLoadCharts?.();}catch(error){console.error(error);alert("公開できませんでした: "+error.message);}finally{button.disabled=false;}});
  $("export-chart").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(chartData(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hoshi-"+difficulty+".json";a.click();URL.revokeObjectURL(url);});
  $("chart-file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=validateChart(JSON.parse(await file.text()));difficulty=data.difficulty||difficulty;$("difficulty").value=difficulty;notes=data.notes.map(n=>({...n,lane:Number(n.lane),time:Number(n.time),duration:Number(n.duration)||0,id:"note-"+(++nextId)}));$("bpm").value=data.bpm;$("offset").value=Number(data.offset)||0;duration=Number(data.audio?.duration)||duration;selected=null;sync();}catch(error){alert(error.message);}e.target.value="";});
  $("audio-file").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(audio.src)URL.revokeObjectURL(audio.src);audio.src=URL.createObjectURL(file);audio.load();$("audio-name").textContent=file.name;$("play-audio").disabled=false;$("stop-audio").disabled=false;try{audioContext=audioContext||new AudioContext();audioBuffer=await audioContext.decodeAudioData(await file.arrayBuffer());duration=audioBuffer.duration;drawWave();render();}catch(error){console.warn(error);drawWave();}});
@@ -61,6 +62,6 @@
  $("zoom-out").addEventListener("click",()=>{pxPerSec=Math.max(30,pxPerSec/1.25);$("zoom-label").textContent=Math.round(1000/pxPerSec*10)/100+"秒表示";render();});
  $("test-chart").addEventListener("click",()=>{if(!staff())return;window.dispatchEvent(new CustomEvent("hoshi-test-chart",{detail:chartData()}));});
  window.addEventListener("hoshi-editor-visible",()=>{drawWave();if(staff())loadChart();});
- window.hoshiAuthReady.then(()=>{const allowed=staff();$("editor-view").classList.toggle("staff-denied",!allowed);$("staff-notice").hidden=allowed;$("save-chart").disabled=!allowed;document.querySelectorAll(".staff-only").forEach(x=>x.hidden=!allowed);if(allowed)loadChart();});
+ window.hoshiAuthReady.then(()=>{const allowed=staff();$("editor-view").classList.toggle("staff-denied",!allowed);$("staff-notice").hidden=allowed;$("save-chart").disabled=!allowed;document.querySelectorAll(".staff-only").forEach(x=>x.hidden=!allowed);if(allowed)loadChart();const publish=$("publish-chart");if(publish)publish.disabled=!allowed;});
  window.addEventListener("resize",drawWave);drawWave();render();
 })();
