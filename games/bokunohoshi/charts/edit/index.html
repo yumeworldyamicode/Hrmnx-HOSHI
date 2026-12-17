@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>譜面エディター | 僕の星</title><link rel="stylesheet" href="../../style.css?v=21"></head><body class="chart-editor-route"><main class="site-main chart-authoring-main"><section class="result-card chart-auth-card" id="chart-auth-gate"><p class="tiny-kicker">NEMAWASHI EMPLOYEES</p><h1>従業員認証</h1><p id="chart-auth-status">Nemawashi の従業員アカウントで認証してください。</p><button class="big-pill primary-pill" id="chart-kiki-login" type="button">KiKi OAuth でログイン</button><div class="chart-auth-divider">またはメールアドレスでログイン</div><form id="chart-manual-signin" class="chart-manual-signin"><label>メールアドレス<input id="chart-email" type="email" autocomplete="username" required></label><label>パスワード<input id="chart-password" type="password" autocomplete="current-password" required></label><button class="big-pill" type="submit">手動でログイン</button></form><p class="song-note">ログイン後、Nemawashi 従業員権限を確認します。</p><a class="back-link" href="../../index.html">ホームへ戻る</a></section><section id="chart-workspace" hidden><div class="page-heading editor-page-heading"><a class="back-link" href="../../index.html">← ホームへ戻る</a><p class="tiny-kicker">NEMAWASHI EMPLOYEE WORKSPACE</p><h1>譜面エディター</h1><p>編集する難易度を選んでください。</p></div><section class="result-card chart-difficulty-picker" id="chart-difficulty-picker"><h2>難易度を選択</h2><div class="chart-difficulty-options"><button class="difficulty-card easy" data-chart-difficulty="easy"><strong>かんたん</strong><small>Easy</small></button><button class="difficulty-card normal" data-chart-difficulty="medium"><strong>ふつう</strong><small>Normal</small></button><button class="difficulty-card hard" data-chart-difficulty="hard"><strong>むずかしい</strong><small>Hard</small></button></div></section><div id="chart-editor-host" hidden><button class="back-link chart-back-difficulty" id="chart-back-difficulty" type="button">← 難易度選択へ戻る</button><section class="view" id="editor-view">
+      <div class="page-heading editor-page-heading"><button class="back-link" data-view="home-view">← ホームへ戻る</button><p class="tiny-kicker">Nemawashi 従業員専用</p><h1>譜面エディター</h1><p>HOSHI の３つの難易度の譜面を作成・編集できます。</p></div>
+      <div class="editor-toolbar">
+        <label class="file-button">音源を読み込む<input id="audio-file" type="file" accept="audio/*"></label>
+        <button id="load-oco-audio" class="soft-button">Clear の公式音源</button><button id="play-audio" class="soft-button" disabled>▶ 試聴</button><button id="stop-audio" class="soft-button" disabled>■ 停止</button>
+        <span id="audio-name">音源が選択されていません</span>
+        <button id="save-chart" class="big-pill primary-pill">下書きを保存</button><button id="publish-chart" class="big-pill">譜面を公開する</button><span id="publish-status" class="song-note">未公開</span>
+      </div>
+      <audio id="audio-player" preload="metadata"></audio>
+      <div class="editor-layout">
+        <aside class="editor-sidebar">
+          <div class="editor-card"><h3>譜面の設定</h3>
+            <label>難易度<select id="difficulty"><option value="easy">かんたん</option><option value="medium" selected>ふつう</option><option value="hard">むずかしい</option></select></label>
+            <div class="field-pair"><label>BPM<input id="bpm" type="number" min="1" max="400" step="0.01" value="117.45"></label><label>オフセット (ms)<input id="offset" type="number" value="0" step="1"></label></div>
+            <label>グリッド<select id="subdivision"><option value="1">４分音符</option><option value="2">８分音符</option><option value="3">12分割</option><option value="4">16分音符</option></select></label>
+          </div>
+          <div class="editor-card"><h3>ノーツの種類</h3>
+            <div class="tool-grid" id="note-tools">
+              <button class="tool active" data-tool="tap">通常ノーツ</button><button class="tool" data-tool="hold">ホールド</button><button class="tool golden-tool" data-tool="golden">ゴールデン</button><button class="tool golden-tool" data-tool="golden-hold">ゴールデンホールド</button>
+              <button class="tool" data-tool="flick">フリック</button><button class="tool" data-tool="left">左フリック</button>
+              <button class="tool" data-tool="right">右フリック</button><button class="tool" data-tool="select">選択</button>
+            </div>
+            <label>ホールドの長さ (拍)<input id="hold-length" type="number" min=".25" max="32" step=".25" value="2"></label>
+            <button id="delete-note" class="danger-button" disabled>選択したノーツを削除</button>
+          </div>
+          <div class="editor-card"><h3>譜面の操作</h3>
+            <button id="new-chart" class="wide-button">譜面を新規作成</button>
+            <button id="export-chart" class="wide-button">JSON を書き出す</button>
+            <label class="file-button wide-file">JSON を読み込む<input id="chart-file" type="file" accept=".json,application/json"></label>
+            <button id="test-chart" class="wide-button">この譜面をテスト</button>
+          </div>
+        </aside>
+        <div class="editor-main">
+          <div class="editor-card waveform-card"><div class="panel-heading"><h3>オーディオ波形</h3><span id="current-time">00:00.000</span></div><canvas id="waveform" height="112"></canvas></div>
+          <div class="editor-card timeline-card">
+            <div class="panel-heading"><h3>ノーツタイムライン</h3><div class="timeline-actions"><button id="zoom-out">−</button><span id="zoom-label">10秒表示</span><button id="zoom-in">＋</button></div></div>
+            <div class="timeline-scroll" id="timeline-scroll"><div class="timeline-ruler" id="timeline-ruler"></div><div class="timeline-content" id="timeline-content"><div class="lane-labels"><span>１</span><span>２</span><span>３</span><span>４</span></div><div class="lanes" id="lanes"><div class="lane" data-lane="0"></div><div class="lane" data-lane="1"></div><div class="lane" data-lane="2"></div><div class="lane" data-lane="3"></div><div class="playhead" id="playhead"></div></div></div></div>
+            <div class="timeline-footer"><span id="note-count">０ ノーツ</span><span>タイムラインをクリックして配置</span></div>
+          </div>
+          <div class="editor-card"><h3>選択中のノーツ</h3><div id="selected-details" class="empty-note">ノーツを選択してください。</div></div>
+        </div>
+      </div>
+      <p class="staff-notice" id="staff-notice">Nemawashi 従業員として認証すると譜面を編集できます。</p>
+    </section></div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script><script src="../../hoshi-auth.js?v=6"></script><script src="../../chart-editor.js?v=6"></script><script>
+(() => { const gate=document.getElementById("chart-auth-gate"),workspace=document.getElementById("chart-workspace"),status=document.getElementById("chart-auth-status"),picker=document.getElementById("chart-difficulty-picker"),host=document.getElementById("chart-editor-host"),login=document.getElementById("chart-kiki-login"),form=document.getElementById("chart-manual-signin"); login.addEventListener("click",()=>window.hoshiSignIn("/games/bokunohoshi/charts/edit/")); form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button");button.disabled=true;status.textContent="ログインしています…";try{const {error}=await window.hoshiSupabase.auth.signInWithPassword({email:document.getElementById("chart-email").value,password:document.getElementById("chart-password").value});if(error)throw error;await window.hoshiAuthReady;await verifyEmployee();}catch(error){status.textContent="ログインできませんでした: "+error.message;}finally{button.disabled=false;}}); async function verifyEmployee(){await window.hoshiAuthReady;const auth=window.hoshiAuth;if(auth?.user&&auth.isEmployee){gate.hidden=true;workspace.hidden=false;return;}gate.hidden=false;workspace.hidden=true;status.textContent=auth?.user?"このアカウントは Nemawashi 従業員として認証されていません。":"ログインして従業員権限を確認してください。";} document.querySelectorAll("[data-chart-difficulty]").forEach(button=>button.addEventListener("click",()=>{const difficulty=button.dataset.chartDifficulty;document.getElementById("difficulty").value=difficulty;picker.hidden=true;host.hidden=false;window.dispatchEvent(new Event("hoshi-editor-visible"));document.getElementById("difficulty").dispatchEvent(new Event("change",{bubbles:true}));}));document.getElementById("chart-back-difficulty").addEventListener("click",()=>{host.hidden=true;picker.hidden=false;});window.hoshiAuthReady.then(verifyEmployee).catch(error=>{status.textContent="認証状態を確認できませんでした: "+error.message;});})();
+</script></body></html>
