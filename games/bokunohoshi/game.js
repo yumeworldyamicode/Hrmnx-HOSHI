@@ -17,10 +17,6 @@
   function initializeIntro(){
     const splash=$("hoshi-intro-screen");
     if(!splash)return;
-    try{
-      if(sessionStorage.getItem("hoshi-intro-played")==="1"){splash.remove();return;}
-      sessionStorage.setItem("hoshi-intro-played","1");
-    }catch(_error){}
     const logo=splash.querySelector(".hoshi-intro-logo");
     const fallback=splash.querySelector(".hoshi-intro-wordmark");
     if(logo){
@@ -28,9 +24,8 @@
       if(logo.complete&&logo.naturalWidth===0){logo.hidden=true;if(fallback)fallback.hidden=false;}
     }
     splash.classList.add("intro-running");
-    window.setTimeout(()=>splash.classList.add("intro-loading"),1900);
-    window.setTimeout(()=>splash.classList.add("intro-ending"),5200);
-    window.setTimeout(()=>{if(splash.isConnected)splash.remove();},7300);
+    window.setTimeout(()=>splash.classList.add("intro-loading"),1500);
+    window.setTimeout(()=>{if(splash.isConnected)splash.remove();},6200);
   }
   initializeIntro();
   function playUiSound(kind="pop"){
@@ -70,19 +65,10 @@
     }catch(error){console.debug("Touch shimmer unavailable",error);}
   }
   function spawnHitParticles(clientX,clientY){
-    if(!field)return;
-    const rect=field.getBoundingClientRect();
-    const x=clientX===undefined?rect.left+rect.width/2:clientX;
-    const y=clientY===undefined?rect.top+rect.height-60:clientY;
-    for(let i=0;i<9;i++){
-      const particle=document.createElement("i");
-      particle.className="hoshi-hit-particle";
-      particle.style.setProperty("--particle-angle",(i*40)+"deg");
-      particle.style.left=(x-rect.left)+"px";
-      particle.style.top=(y-rect.top)+"px";
-      field.append(particle);
-      particle.addEventListener("animationend",()=>particle.remove(),{once:true});
-    }
+    const rect=field?.getBoundingClientRect();
+    const x=clientX===undefined?(rect?rect.left+rect.width/2:window.innerWidth/2):clientX;
+    const y=clientY===undefined?(rect?rect.bottom-60:window.innerHeight/2):clientY;
+    window.hoshiSpawnShimmer?.(x,y);
   }
   function showView(id,transition){const current=views.find(v=>$(v)?.classList.contains("active"));if(current===id)return;const mode=transition||"black";views.forEach(v=>$(v)?.classList.toggle("active",v===id));if(mode!=="none")window.hoshiPageTransition?.(mode);window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
@@ -119,7 +105,29 @@
       display.textContent=fmtScore(best);
     }catch(error){console.debug("ベストスコアを読み込めませんでした",error);}
   }
-  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view","black");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="";await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;if(Array.isArray(chart?.notes)&&chart.notes.length)startGame();else{$("game-state-label").textContent="このコースの譜面はまだ公開されていません";$("judgement").textContent="もうすぐ あそべるよ";}}
+  async function selectDifficulty(key,event){
+    difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];
+    const loading=window.hoshiBeginLoadingTransition?.(event?.clientX,event?.clientY);
+    showView("game-view","none");
+    $("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="";
+    try{
+      await window.hoshiAuthReady;
+      if(!charts[key])await loadCharts();
+      chart=charts[key]||null;
+      if(Array.isArray(chart?.notes)&&chart.notes.length){
+        await startGame(undefined,()=>loading?.finish());
+      }else{
+        $("game-state-label").textContent="このコースの譜面はまだ公開されていません";
+        $("judgement").textContent="もうすぐ あそべるよ";
+        loading?.finish();
+      }
+    }catch(error){
+      console.error("コースの準備に失敗しました",error);
+      $("game-state-label").textContent="コースを準備できませんでした";
+      $("judgement").textContent="もう一度ためしてね";
+      loading?.finish();
+    }
+  }
   async function loadOcoAudio(){
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
@@ -169,7 +177,7 @@
     }
     display.textContent="";return token===countdownRun;
   }
-  async function startGame(customChart){
+  async function startGame(customChart,onPrepared){
     if(customChart?.difficulty){difficulty=customChart.difficulty;$("game-difficulty").textContent=labels[difficulty]||"ふつう";}
     chart=customChart||charts[difficulty];
     if(!chart||!Array.isArray(chart.notes)||chart.notes.length===0){$("judgement").textContent="譜面準備中";$("game-state-label").textContent="このコースの譜面はまだ公開されていません";return;}
@@ -177,12 +185,13 @@
     try{
       await window.hoshiAuthReady;
       const player=await loadOcoAudio();
+      onPrepared?.();
       $("game-state-label").textContent="まもなく はじまるよ";
       if(!await runCountdown())return;
       await player.play();
       await logGamePlay();
       startAt=performance.now();gameStartTime=Date.now();lastFrameAt=0;running=true;$("game-state-label").textContent="プレイ中";raf=requestAnimationFrame(frame);
-    }catch(error){console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";}
+    }catch(error){onPrepared?.();console.error(error);$("game-state-label").textContent=error.message||"再生できませんでした";}
   }
   function noteTime(n){return Number(n.time||0)+Number(chart?.offset||0)/1000+NOTE_LEAD_IN;}
   function updateStats(){
@@ -277,12 +286,12 @@
   let pointerHoldLane=null;
   document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();playTouchShimmer();spawnHitParticles((lane+.5)*field.clientWidth/4+field.getBoundingClientRect().left,field.getBoundingClientRect().bottom-60);judge(lane,"down");}});
   document.addEventListener("keyup",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined)releaseHold(lane);});
-  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));pointerHoldLane=lane;playTouchShimmer();spawnHitParticles(e.clientX,e.clientY);judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
+  field?.addEventListener("pointerdown",e=>{const r=field.getBoundingClientRect(),lane=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));pointerHoldLane=lane;playTouchShimmer();judge(lane,"down");field.setPointerCapture?.(e.pointerId);});
   field?.addEventListener("pointerup",()=>{if(pointerHoldLane!==null)releaseHold(pointerHoldLane);pointerHoldLane=null;});
   field?.addEventListener("pointercancel",()=>{if(pointerHoldLane!==null)releaseHold(pointerHoldLane);pointerHoldLane=null;});
   $("open-play").addEventListener("click",()=>{showView("difficulty-view");});
   $("song-card")?.addEventListener("click",()=>showView("difficulty-view"));
-  document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",()=>{selectDifficulty(b.dataset.difficulty);}));
+  document.querySelectorAll("[data-difficulty]").forEach(b=>b.addEventListener("click",e=>{selectDifficulty(b.dataset.difficulty,e);}));
   
   $("game-back").addEventListener("click",quitGame);$("quit-game").addEventListener("click",quitGame);
   $("retry-game").addEventListener("click",()=>{showView("game-view");startGame();});

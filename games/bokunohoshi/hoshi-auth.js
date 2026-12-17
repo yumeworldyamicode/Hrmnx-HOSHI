@@ -15,26 +15,32 @@
     location.assign(kiki.href);
   };
   async function acceptHandoff(){
-    const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+    const hash=new URLSearchParams(location.hash.startsWith("#")?location.hash.slice(1):location.hash);
     const query=new URLSearchParams(location.search);
     const access=hash.get("hrmnx_access_token")||hash.get("access_token")||query.get("hrmnx_access_token")||query.get("access_token");
     const refresh=hash.get("hrmnx_refresh_token")||hash.get("refresh_token")||query.get("hrmnx_refresh_token")||query.get("refresh_token");
     const code=query.get("code");
-    if(access&&refresh){
-      const {error}=await client.auth.setSession({access_token:access,refresh_token:refresh});
+    const authError=query.get("error_description")||hash.get("error_description")||query.get("error")||hash.get("error");
+    if(authError)throw new Error(authError);
+    if(access||refresh){
+      if(!access||!refresh)throw new Error("KiKi returned an incomplete sign-in session. Please try signing in again.");
+      const {data,error}=await client.auth.setSession({access_token:access,refresh_token:refresh});
       if(error)throw error;
+      if(!data.session)throw new Error("The Hrmnx sign-in session could not be established.");
       const clean=new URL(location.href);
       ["hrmnx_access_token","access_token","hrmnx_refresh_token","refresh_token"].forEach(key=>clean.searchParams.delete(key));
       clean.hash="";
       history.replaceState({},document.title,clean.pathname+clean.search);
     }else if(code){
-      const {error}=await client.auth.exchangeCodeForSession(code);
+      const {data,error}=await client.auth.exchangeCodeForSession(code);
       if(error)throw error;
+      if(!data.session)throw new Error("The sign-in code did not create a session.");
       const clean=new URL(location.href);clean.searchParams.delete("code");clean.hash="";
       history.replaceState({},document.title,clean.pathname+clean.search);
     }
     if(location.pathname.endsWith("/auth.html")){
-      const {data}=await client.auth.getSession();
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
       if(data.session)location.replace(safeNext());
     }
   }

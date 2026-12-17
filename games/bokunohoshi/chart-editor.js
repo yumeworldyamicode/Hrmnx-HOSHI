@@ -1,7 +1,7 @@
 (() => {
  "use strict";
  const $=id=>document.getElementById(id),audio=$("audio-player"),canvas=$("waveform"),ctx=canvas.getContext("2d");
- let audioBuffer=null,audioContext=null,duration=60,pxPerSec=100,selected=null,tool="tap",notes=[],dragging=null,nextId=0,bpm=120,offset=0,difficulty="medium",subdivision=1;
+ let audioBuffer=null,audioContext=null,duration=60,pxPerSec=100,selected=null,tool="tap",notes=[],dragging=null,nextId=0,bpm=117.45,offset=0,difficulty="medium",subdivision=1;
  const lanes=[...document.querySelectorAll(".lane")],laneWrap=$("lanes"),ruler=$("timeline-ruler"),timeline=$("timeline-scroll");
  const labels={easy:"かんたん",medium:"ふつう",hard:"むずかしい"};
  const fmt=t=>{const m=Math.floor(t/60),s=(t%60).toFixed(3).padStart(6,"0");return String(m).padStart(2,"0")+":"+s;};
@@ -45,7 +45,7 @@
  function validateChart(data){if(!data||data.format!=="boku-no-hoshi-chart"||!Array.isArray(data.notes))throw new Error("譜面 JSON の形式が正しくありません。");if(!["easy","medium","hard"].includes(data.difficulty||difficulty))throw new Error("難易度が正しくありません。");const chartBpm=Number(data.bpm),chartOffset=Number(data.offset||0);if(!Number.isFinite(chartBpm)||chartBpm<1||chartBpm>400)throw new Error("BPM は 1〜400 の範囲で指定してください。");if(!Number.isFinite(chartOffset)||Math.abs(chartOffset)>60000)throw new Error("オフセットは -60000〜60000 ms の範囲で指定してください。");if(data.notes.length===0)throw new Error("譜面には少なくとも１つのノーツを配置してください。");for(const [i,n] of data.notes.entries()){if(!n||!Number.isInteger(Number(n.lane))||Number(n.lane)<0||Number(n.lane)>3||!Number.isFinite(Number(n.time))||Number(n.time)<0||!["tap","hold","flick","left","right"].includes(n.type))throw new Error((i+1)+" 番目のノーツに不正な値があります。");if(n.type==="hold"&&(!Number.isFinite(Number(n.duration))||Number(n.duration)<=0))throw new Error((i+1)+" 番目のホールドの長さが正しくありません。");}return data;}
  async function loadChart(){
   if(!staff())return;difficulty=$("difficulty").value;
-  try{const {data,error}=await window.hoshiSupabase.from("hoshi_charts").select("chart").eq("difficulty",difficulty).maybeSingle();if(error)throw error;const c=data?.chart||{};notes=Array.isArray(c.notes)?c.notes.map((n,i)=>({...n,id:"note-"+(++nextId)})):[];$("bpm").value=c.bpm||120;$("offset").value=c.offset||0;duration=Number(c.audio?.duration)||duration;selected=null;sync();}
+  try{const {data,error}=await window.hoshiSupabase.from("hoshi_charts").select("chart").eq("difficulty",difficulty).maybeSingle();if(error)throw error;const c=data?.chart||{};notes=Array.isArray(c.notes)?c.notes.map((n,i)=>({...n,id:"note-"+(++nextId)})):[];$("bpm").value=c.bpm||117.45;$("offset").value=c.offset||0;duration=Number(c.audio?.duration)||duration;selected=null;sync();}
   catch(error){console.error(error);$("staff-notice").textContent="譜面を読み込めませんでした。";}
  }
  $("save-chart").addEventListener("click",async()=>{if(!staff())return alert("Nemawashi の従業員のみ保存できます。");const button=$("save-chart");button.disabled=true;try{const chart=validateChart(chartData());const {error}=await window.hoshiSupabase.from("hoshi_charts").upsert({difficulty,chart,is_published:true,updated_by:window.hoshiAuth.user.id,updated_at:new Date().toISOString()},{onConflict:"difficulty"});if(error)throw error;alert(labels[difficulty]+" の譜面を保存しました。");window.hoshiLoadCharts?.();}catch(error){console.error(error);alert("保存できませんでした: "+error.message);}finally{button.disabled=false;}});
