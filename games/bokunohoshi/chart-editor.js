@@ -22,7 +22,7 @@
   $("note-count").textContent=notes.length+" ノーツ";$("delete-note").disabled=!selected;
   const n=notes.find(x=>x.id===selected),root=$("selected-details");root.replaceChildren();
   if(!n){root.textContent="ノーツを選択してください。";root.className="empty-note";return;}
-  root.className="note-fields";const info=document.createElement("span");info.textContent=({tap:"タップ",hold:"ホールド",flick:"フリック",left:"左フリック",right:"右フリック"}[n.type]||"ノーツ")+" · レーン "+(n.lane+1);root.append(info);
+  root.className="note-fields";const info=document.createElement("span");info.textContent=((n.golden?"ゴールデン ":"")+({tap:"タップ",hold:"ホールド",flick:"フリック",left:"左フリック",right:"右フリック"}[n.type]||"ノーツ"))+" · レーン "+(n.lane+1);root.append(info);
   [["タイミング (秒)","time",n.time],["長さ (秒)","duration",n.duration]].forEach(([label,key,value])=>{if(key==="duration"&&n.type!=="hold")return;const l=document.createElement("label");l.textContent=label;const input=document.createElement("input");input.type="number";input.min="0";input.step=".01";input.value=value;input.addEventListener("change",()=>{n[key]=Math.max(0,Number(input.value)||0);render();});l.append(input);root.append(l);});
  }
  function xToTime(e){const rect=laneWrap.getBoundingClientRect();return Math.max(0,(e.clientX-rect.left)/pxPerSec);}
