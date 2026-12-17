@@ -27,7 +27,7 @@ cd ports/3ds
 make
 ```
 
-The build produces `boku-no-hoshi.3dsx` and `boku-no-hoshi.smdh` in the build output directory. A CIA build and installation metadata will be added after the prototype is stable.
+The build produces `boku-no-hoshi.3dsx` and `boku-no-hoshi.smdh` in `ports/3ds/`. A CIA build and installation metadata will be added after the prototype is stable.
 
 ## Shared chart data
 
