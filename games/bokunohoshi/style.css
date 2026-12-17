@@ -693,3 +693,49 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 .ranking-tab,.ranking-tab.active{background:#171717!important;color:#fff!important;border:1px solid #fff!important}
 .ranking-row,.ranking-row.rank-top{background:#141414!important;border-color:#444!important}
 .rank-1 .ranking-rank,.rank-2 .ranking-rank,.rank-3 .ranking-rank{color:#fff!important}
+
+
+/* Definitive six-second intro: fade the logo and the black cover independently. */
+.intro-splash{
+  position:absolute!important;
+  inset:0!important;
+  z-index:9999!important;
+  display:block!important;
+  overflow:hidden!important;
+  background:#000!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:none!important;
+  animation:none!important;
+}
+.intro-splash:not(.intro-started){opacity:1!important;visibility:visible!important}
+.intro-splash:not(.intro-started) img{opacity:0!important;animation:none!important}
+.intro-splash.intro-started{
+  animation:hoshi-intro-cover 6s ease-in-out forwards!important;
+}
+.intro-splash.intro-started img{
+  animation:hoshi-intro-mark 6s ease-in-out forwards!important;
+}
+.intro-splash img{
+  display:block!important;
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:46%!important;
+  max-width:220px!important;
+  height:auto!important;
+  max-height:40%!important;
+  object-fit:contain!important;
+  filter:grayscale(1) brightness(0) invert(1)!important;
+  opacity:0!important;
+}
+@keyframes hoshi-intro-cover{
+  0%,35%{opacity:1;visibility:visible}
+  100%{opacity:0;visibility:hidden}
+}
+@keyframes hoshi-intro-mark{
+  0%,12%{opacity:0}
+  27%,52%{opacity:1}
+  72%,100%{opacity:0}
+}

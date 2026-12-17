@@ -17,13 +17,28 @@
   function initializeIntro(){
     const splash=document.querySelector(".intro-splash");
     if(!splash)return;
-    try{if(sessionStorage.getItem("hoshi-intro-played")==="1"){splash.remove();return;}sessionStorage.setItem("hoshi-intro-played","1");}catch(_error){}
-    const logo=splash.querySelector("img");if(!logo){splash.classList.add("intro-started");return;}
-    let started=false;const start=()=>{if(started)return;started=true;splash.classList.add("intro-started");};
-    logo.addEventListener("load",start,{once:true});logo.addEventListener("error",start,{once:true});
-    if(logo.complete&&logo.naturalWidth>0)start();
-  }
-  initializeIntro();
+    try{
+      if(sessionStorage.getItem("hoshi-intro-played")==="1"){splash.remove();return;}
+      sessionStorage.setItem("hoshi-intro-played","1");
+    }catch(_error){}
+    const logo=splash.querySelector("img");
+    if(!logo){splash.remove();return;}
+    let started=false;
+    const startIntro=()=>{
+      if(started)return;
+      started=true;
+      splash.classList.add("intro-started");
+      const finish=()=>{if(splash.isConnected)splash.remove();};
+      splash.addEventListener("animationend",event=>{
+        if(event.target===splash&&event.animationName==="hoshi-intro-cover")finish();
+      },{once:true});
+      window.setTimeout(finish,6400);
+    };
+    if(logo.complete&&logo.naturalWidth>0){startIntro();return;}
+    logo.addEventListener("load",startIntro,{once:true});
+    logo.addEventListener("error",startIntro,{once:true});
+    window.setTimeout(startIntro,1800);
+  }  initializeIntro();
   function playUiSound(kind="pop"){
     try{
       const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;
