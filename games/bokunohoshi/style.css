@@ -799,12 +799,12 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 @keyframes hoshi-shimmer-burst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--hoshi-dx)),calc(-50% + var(--hoshi-dy))) scale(.12)}}
 
 /* Reliable six-second Hrmnx intro; independent of legacy splash selectors. */
-.hoshi-intro-screen{position:fixed!important;inset:0!important;z-index:200000!important;display:flex!important;visibility:visible!important;opacity:1!important;background:#000!important;pointer-events:none!important;overflow:hidden!important}
+.hoshi-intro-screen{position:fixed!important;inset:0!important;z-index:200000!important;display:flex!important;visibility:visible;background:#000!important;opacity:1;pointer-events:none!important;overflow:hidden!important}
 .hoshi-intro-screen.intro-running{animation:hoshi-intro-cover-v2 6.1s ease-in-out forwards!important}
-.hoshi-intro-brand{top:25%!important;width:min(56vw,260px)!important;height:100px!important;opacity:0!important}
+.hoshi-intro-brand{top:25%!important;width:min(56vw,260px)!important;height:100px!important}
 .hoshi-intro-screen.intro-running .hoshi-intro-brand{animation:hoshi-brand-v2 5.2s ease-in-out forwards!important}
 .hoshi-intro-brand img{display:block!important;visibility:visible!important;opacity:1!important;filter:grayscale(1) brightness(0) invert(1)!important;object-fit:contain!important}
-.hoshi-dot-loader{top:45%!important;opacity:0!important}
+.hoshi-dot-loader{top:45%!important}
 .hoshi-intro-screen.intro-loading .hoshi-dot-loader{animation:hoshi-loader-v2 3.8s ease-in-out forwards!important}
 @keyframes hoshi-intro-cover-v2{0%,78%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 @keyframes hoshi-brand-v2{0%{opacity:0}18%,68%{opacity:1}88%,100%{opacity:0}}
