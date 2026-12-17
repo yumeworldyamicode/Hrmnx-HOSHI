@@ -36,22 +36,6 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   window.hoshiSupabase = client;
-  const manualForm = document.getElementById("chart-manual-signin");
-  if (manualForm) manualForm.addEventListener("submit", async event => {
-    event.preventDefault();
-    const button = manualForm.querySelector('button[type="submit"]');
-    button.disabled = true;
-    try {
-      const { error } = await client.auth.signInWithPassword({ email: document.getElementById("chart-email").value, password: document.getElementById("chart-password").value });
-      if (error) throw error;
-      await window.hoshiAuthReady;
-    } catch (error) {
-      const message = document.getElementById("chart-auth-status");
-      if (message) message.textContent = "ログインできませんでした: " + error.message;
-    } finally { button.disabled = false; }
-  });
-
-
   function safeNext() {
     const next = params.get("next") || "index.html";
     try {
@@ -125,6 +109,7 @@
     if (loginButton) loginButton.disabled = false;
     return { user: null, profile: null, isEmployee: false };
   });
+  window.hoshiRefreshAuth = loadAuth;
   client.auth.onAuthStateChange(() => {
     Promise.resolve().then(loadAuth).catch(console.error);
   });
