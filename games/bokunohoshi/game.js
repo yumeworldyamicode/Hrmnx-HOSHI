@@ -101,9 +101,10 @@
     const name=profile?.display_name||profile?.username||user?.user_metadata?.display_name||"星の旅人";
     $("player-name").textContent=name;
     const headerName=$("welcome-name");if(headerName)headerName.textContent=user?name+" さん":"ようこそ！";
-    const accountLabel=user?"ログアウト":"ログイン";
+    const accountLabel=user?"ログアウト":"KiKi でログイン";
     const headerAccount=$("header-account-button");if(headerAccount)headerAccount.textContent=accountLabel;
-    $("account-button").setAttribute("aria-label",user?"ログアウト":"ログイン");
+    $("account-button").textContent=accountLabel;
+    $("account-button").setAttribute("aria-label",accountLabel);
     
     await refreshHomeScore();
   }
