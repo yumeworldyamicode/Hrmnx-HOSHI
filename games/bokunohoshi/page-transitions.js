@@ -1,16 +1,16 @@
 (() => {
   "use strict";
-  const DURATION = 620;
-  function play(type = "white") {
+  const DURATION = 2000;
+  function play() {
     const layer = document.createElement("div");
-    layer.className = "hoshi-transition-overlay " + (type === "black" ? "black-fade" : "white-slide");
+    layer.className = "hoshi-transition-overlay black-fade";
     layer.setAttribute("aria-hidden", "true");
     document.body.append(layer);
     window.setTimeout(() => layer.remove(), DURATION + 80);
   }
   window.hoshiPageTransition = play;
-  window.hoshiNavigate = (url, type = "white") => {
-    play(type);
+  window.hoshiNavigate = (url) => {
+    play();
     window.setTimeout(() => window.location.assign(url), DURATION - 70);
   };
   document.addEventListener("click", event => {
@@ -25,6 +25,6 @@
         destination.search === window.location.search &&
         destination.hash === window.location.hash) return;
     event.preventDefault();
-    window.hoshiNavigate(destination.href, "white");
+    window.hoshiNavigate(destination.href);
   });
 })();
