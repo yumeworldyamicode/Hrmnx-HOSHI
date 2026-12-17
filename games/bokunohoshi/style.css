@@ -845,3 +845,8 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 .chart-editor-route .chart-note.golden{background:linear-gradient(135deg,#fff9bd,#ffc400 48%,#ff8c00)!important;border:2px solid #fff4a8!important;box-shadow:0 0 8px #fff3a0,0 0 18px #ffc400,0 0 30px #ff9d00!important}
 .chart-editor-route .golden-tool{border-color:#ffd34d!important;color:#ffe27a!important}
 @media(max-width:650px){.chart-difficulty-options{grid-template-columns:1fr}.chart-auth-card{padding:18px}}
+
+/* Golden booster notes: warm gold body and luminous burst */
+.playfield .note.golden{background:linear-gradient(135deg,#fffbd1 0%,#ffd42a 48%,#ff9b00 100%)!important;border:2px solid #fff4a8!important;box-shadow:0 0 8px #fff3a0,0 0 18px #ffc400,0 0 30px #ff9d00!important}
+.hoshi-golden-particle{position:fixed;z-index:300000;width:7px;height:7px;border-radius:50%;background:#fff7ad;pointer-events:none;box-shadow:0 0 8px #fff,0 0 17px #ffc400,0 0 26px #ff9b00;transform:translate(-50%,-50%);animation:hoshi-gold-burst .62s ease-out forwards}
+@keyframes hoshi-gold-burst{to{opacity:0;transform:translate(calc(-50% + cos(var(--gold-angle))*58px),calc(-50% + sin(var(--gold-angle))*58px)) scale(.08)}}
