@@ -9,7 +9,6 @@
     const next=params.get("next")||"index.html";
     try{const u=new URL(next,location.href);return u.origin===location.origin?u.href:new URL("index.html",location.href).href;}catch{return new URL("index.html",location.href).href;}
   }
-  function callbackUrl(){const u=new URL(location.href);u.hash="";return u.href;}
   window.hoshiSignIn=function(next){
     const callback=new URL("./auth.html",location.href);callback.searchParams.set("next",next||"index.html");
     const kiki=new URL("https://kiki.hrmnx.site/logsignin.html");kiki.searchParams.set("next",callback.href);kiki.searchParams.set("hrmnx_oauth","1");kiki.searchParams.set("prompt","select_account");
@@ -24,11 +23,15 @@
     if(access&&refresh){
       const {error}=await client.auth.setSession({access_token:access,refresh_token:refresh});
       if(error)throw error;
-      history.replaceState({},document.title,location.pathname+location.search);
+      const clean=new URL(location.href);
+      ["hrmnx_access_token","access_token","hrmnx_refresh_token","refresh_token"].forEach(key=>clean.searchParams.delete(key));
+      clean.hash="";
+      history.replaceState({},document.title,clean.pathname+clean.search);
     }else if(code){
       const {error}=await client.auth.exchangeCodeForSession(code);
       if(error)throw error;
-      history.replaceState({},document.title,location.pathname);
+      const clean=new URL(location.href);clean.searchParams.delete("code");clean.hash="";
+      history.replaceState({},document.title,clean.pathname+clean.search);
     }
     if(location.pathname.endsWith("/auth.html")){
       const {data}=await client.auth.getSession();
