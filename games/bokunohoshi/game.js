@@ -14,6 +14,16 @@
   const NOTE_SPEED=430,NOTE_LEAD_IN=1.65;
   const field=$("playfield");
   let uiAudioContext=null;
+  function initializeIntro(){
+    const splash=document.querySelector(".intro-splash");
+    if(!splash)return;
+    try{if(sessionStorage.getItem("hoshi-intro-played")==="1"){splash.remove();return;}sessionStorage.setItem("hoshi-intro-played","1");}catch(_error){}
+    const logo=splash.querySelector("img");if(!logo){splash.classList.add("intro-started");return;}
+    let started=false;const start=()=>{if(started)return;started=true;splash.classList.add("intro-started");};
+    logo.addEventListener("load",start,{once:true});logo.addEventListener("error",start,{once:true});
+    if(logo.complete&&logo.naturalWidth>0)start();
+  }
+  initializeIntro();
   function playUiSound(kind="pop"){
     try{
       const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return;
@@ -50,7 +60,7 @@
       });
     }catch(error){console.debug("Touch shimmer unavailable",error);}
   }
-  function showView(id){views.forEach(v=>$(v)?.classList.toggle("active",v===id));window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
+  function showView(id,transition){const current=views.find(v=>$(v)?.classList.contains("active"));if(current===id)return;const mode=transition||(id==="game-view"?"black":"white");views.forEach(v=>$(v)?.classList.toggle("active",v===id));if(mode!=="none")window.hoshiPageTransition?.(mode);window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
   async function loadCharts(){
     const state=$("difficulty-state");
@@ -84,7 +94,7 @@
       display.textContent=fmtScore(best);
     }catch(error){console.debug("ベストスコアを読み込めませんでした",error);}
   }
-  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="";await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;if(Array.isArray(chart?.notes)&&chart.notes.length)startGame();else{$("game-state-label").textContent="このコースの譜面はまだ公開されていません";$("judgement").textContent="もうすぐ あそべるよ";}}
+  async function selectDifficulty(key){difficulty=key;chart=charts[key]||null;$("game-difficulty").textContent=labels[key];showView("game-view","black");$("game-state-label").textContent="譜面を読み込んでいます";$("judgement").textContent="";await window.hoshiAuthReady;if(!charts[key])await loadCharts();chart=charts[key]||null;if(Array.isArray(chart?.notes)&&chart.notes.length)startGame();else{$("game-state-label").textContent="このコースの譜面はまだ公開されていません";$("judgement").textContent="もうすぐ あそべるよ";}}
   async function loadOcoAudio(){
     const response=await fetch(OCO_STREAM_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":API_KEY},body:JSON.stringify({track_id:OCO_TRACK_ID})});
     if(!response.ok)throw new Error("Clear の音源を読み込めませんでした。");
@@ -211,7 +221,7 @@
     $("result-score").textContent=fmtScore(score);$("result-accuracy").textContent=accuracy.toFixed(1)+"%";$("result-combo").textContent=String(maxCombo);$("result-rank").textContent=rank;
     showView("result-view");saveScore(lastResult);
   }
-  function quitGame(){countdownRun++;running=false;cancelAnimationFrame(raf);if(audio)audio.pause();$("countdown").textContent="";showView("difficulty-view");}
+  function quitGame(){countdownRun++;running=false;cancelAnimationFrame(raf);if(audio)audio.pause();$("countdown").textContent="";if(window.hoshiNavigate)window.hoshiNavigate("./leaderboard.html","white");else location.href="./leaderboard.html";}
   const keys={d:0,f:1,j:2,k:3};
   document.addEventListener("keydown",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined&&!e.repeat){e.preventDefault();playTouchShimmer();judge(lane,"down");}});
   document.addEventListener("keyup",e=>{const lane=keys[e.key.toLowerCase()];if(lane!==undefined)releaseHold(lane);});
