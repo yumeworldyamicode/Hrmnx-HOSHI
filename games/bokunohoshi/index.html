@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
   <title>☆ 僕の星 ☆</title>
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=15">
+  <link rel="preload" as="image" href="https://raw.githubusercontent.com/yumeworldyamicode/Hrmnx-Website/main/images/logo.png">
 </head>
 <body>
 
@@ -42,7 +43,7 @@
 
     <section class="view" id="game-view"><div class="dual-console play-console">
 <section class="console-screen upper-screen"><div class="screen-inner play-upper"><button class="back-link game-back-pixel" id="game-back">← もどる</button><img class="play-logo" src="./game-logo.png" alt="僕の星"><div class="play-status-strip"><strong id="game-difficulty">ふつう</strong><span id="game-state-label">準備中</span></div><div class="game-stats"><div><small>スコア</small><strong id="score">0000000</strong></div><div><small>コンボ</small><strong id="combo">0</strong></div><div><small>せいど</small><strong id="accuracy">—</strong></div></div><div class="judgement" id="judgement">じゅんび OK！</div></div></section>
-<section class="console-screen lower-screen"><div class="screen-inner play-lower"><div class="countdown" id="countdown" aria-live="assertive"></div><div class="playfield" id="playfield"><div class="lane-guides"><i></i><i></i><i></i><i></i></div><div class="hit-line"></div><div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div></div><div class="game-controls"><span>Ｄ・Ｆ・Ｊ・Ｋ キー または レーンをタッチ</span><button class="pixel-button quit-pixel" id="quit-game">やめる</button></div></div></section>
+<section class="console-screen lower-screen"><div class="screen-inner play-lower"><div class="countdown" id="countdown" aria-live="assertive"></div><div class="playfield" id="playfield"><div class="lane-guides"><i></i><i></i><i></i><i></i></div><div class="hit-line"></div><div class="lane-keys"><span>D</span><span>F</span><span>J</span><span>K</span></div></div><div class="game-controls"><span>Ｄ・Ｆ・Ｊ・Ｋ キー または レーンをタッチ</span><button class="pixel-button quit-pixel" id="quit-game">やめて</button></div></div></section>
 </div></section>
 
     <section class="view result-view" id="result-view">
@@ -101,6 +102,7 @@
       <p class="staff-notice" id="staff-notice">譜面の編集には Nemawashi の従業員アカウントが必要です。</p>
     </section>
   </main>
+  <script src="./page-transitions.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
   <script src="./hoshi-auth.js?v=2"></script><script src="./game.js?v=9" defer></script><script src="./chart-editor.js?v=4" defer></script>
 </body></html>
