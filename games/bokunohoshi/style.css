@@ -770,3 +770,24 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 /* Bright, sparkling hit feedback. */
 .hoshi-hit-particle{position:absolute;z-index:20;width:5px;height:5px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 7px #fff,0 0 13px #f3c3f3;transform:translate(-50%,-50%);animation:hoshi-particle-pop 420ms ease-out forwards}
 @keyframes hoshi-particle-pop{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + cos(var(--particle-angle))*30px),calc(-50% + sin(var(--particle-angle))*30px)) scale(.15)}}
+
+
+/* Remove every legacy slide animation and use a real black fade in both directions. */
+.hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:100000!important;display:block!important;pointer-events:none!important;background:#000!important;transform:none!important;will-change:opacity!important}
+.hoshi-transition-overlay.white-slide,.hoshi-transition-overlay.black-fade{animation:none!important}
+.hoshi-transition-overlay.hoshi-fade-to-black{opacity:0!important;animation:hoshi-fade-to-black 1s ease-in forwards!important}
+.hoshi-transition-overlay.hoshi-fade-in{opacity:1!important;animation:hoshi-fade-in 1s ease-out forwards!important}
+.hoshi-transition-overlay.hoshi-fade-through{opacity:0!important;animation:hoshi-fade-through 2s ease-in-out forwards!important}
+@keyframes hoshi-fade-to-black{from{opacity:0}to{opacity:1}}
+@keyframes hoshi-fade-in{from{opacity:1}to{opacity:0}}
+@keyframes hoshi-fade-through{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+
+/* Cleaner home actions: text-only labels, no decorative star or music glyphs. */
+.home-menu .button-mark{display:none!important}
+.home-menu .main-menu-button{justify-content:center!important;gap:0!important}
+.home-menu #open-play{font-size:12px!important;letter-spacing:.04em!important}
+
+/* Project Sekai-style sustained note body, anchored to its judgement head. */
+.playfield .note.hold{width:18%!important;min-height:28px;border-radius:7px!important;background:linear-gradient(180deg,#f5d6f5e8,#c9a8f0a8)!important;border:1px solid #fff!important;box-shadow:0 0 12px #f3c3f3a8, inset 0 0 8px #fff8!important;transform:translate(-50%,-50%)!important;transform-origin:center!important}
+.playfield .note.hold::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-2px;height:12px;border:2px solid #fff;border-radius:5px;background:#f3c3f3;box-shadow:0 0 12px #f3c3f3}
+.playfield .note.hold[data-note]{z-index:2}
