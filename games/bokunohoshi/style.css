@@ -742,7 +742,7 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 
 
 /* Unified two-second black fade for every in-game and page transition. */
-.hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:100000!important;pointer-events:none!important;background:#000!important;opacity:1!important;animation:hoshi-black-fade-2s 2s ease-in-out forwards!important}
+.hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:100000!important;pointer-events:none!important;background:#000!important;animation:hoshi-black-fade-2s 2s ease-in-out forwards!important}
 @keyframes hoshi-black-fade-2s{from{opacity:1}to{opacity:0}}
 
 /* Independent intro/loading layer: it is not constrained by the dual-screen layout. */
@@ -775,9 +775,9 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 /* Remove every legacy slide animation and use a real black fade in both directions. */
 .hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:100000!important;display:block!important;pointer-events:none!important;background:#000!important;transform:none!important;will-change:opacity!important}
 .hoshi-transition-overlay.white-slide,.hoshi-transition-overlay.black-fade{animation:none!important}
-.hoshi-transition-overlay.hoshi-fade-to-black{opacity:0!important;animation:hoshi-fade-to-black 1s ease-in forwards!important}
-.hoshi-transition-overlay.hoshi-fade-in{opacity:1!important;animation:hoshi-fade-in 1s ease-out forwards!important}
-.hoshi-transition-overlay.hoshi-fade-through{opacity:0!important;animation:hoshi-fade-through 2s ease-in-out forwards!important}
+.hoshi-transition-overlay.hoshi-fade-to-black{opacity:0;animation:hoshi-fade-to-black 1s ease-in forwards!important}
+.hoshi-transition-overlay.hoshi-fade-in{opacity:1;animation:hoshi-fade-in 1s ease-out forwards!important}
+.hoshi-transition-overlay.hoshi-fade-through{opacity:0;animation:hoshi-fade-through 2s ease-in-out forwards!important}
 @keyframes hoshi-fade-to-black{from{opacity:0}to{opacity:1}}
 @keyframes hoshi-fade-in{from{opacity:1}to{opacity:0}}
 @keyframes hoshi-fade-through{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
@@ -812,21 +812,21 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 
 /* Cross-page fades and in-game fade-through use explicit, separate states. */
 .hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:200100!important;display:block!important;pointer-events:none!important;background:#000!important;transform:none!important;will-change:opacity,clip-path!important}
-.hoshi-transition-overlay.hoshi-fade-to-black{opacity:0!important;animation:hoshi-page-cover 1s ease-in forwards!important}
-.hoshi-transition-overlay.hoshi-fade-in{opacity:1!important;animation:hoshi-page-reveal 1s ease-out forwards!important}
-.hoshi-transition-overlay.hoshi-fade-through{opacity:0!important;animation:hoshi-view-fade 1.2s ease-in-out forwards!important}
+.hoshi-transition-overlay.hoshi-fade-to-black{opacity:0;animation:hoshi-page-cover 1s ease-in forwards!important}
+.hoshi-transition-overlay.hoshi-fade-in{opacity:1;animation:hoshi-page-reveal 1s ease-out forwards!important}
+.hoshi-transition-overlay.hoshi-fade-through{opacity:0;animation:hoshi-view-fade 1.2s ease-in-out forwards!important}
 @keyframes hoshi-page-cover{from{opacity:0}to{opacity:1}}
 @keyframes hoshi-page-reveal{from{opacity:1}to{opacity:0}}
 @keyframes hoshi-view-fade{0%{opacity:0}42%{opacity:1}100%{opacity:0}}
 
 /* Difficulty selection: black circle expands, dots stay visible until loading finishes. */
-.hoshi-transition-overlay.hoshi-circle-loading{opacity:1!important;clip-path:circle(0 at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%));animation:hoshi-circle-expand 560ms cubic-bezier(.72,0,.2,1) forwards!important}
+.hoshi-transition-overlay.hoshi-circle-loading{opacity:1;clip-path:circle(0 at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%));animation:hoshi-circle-expand 560ms cubic-bezier(.72,0,.2,1) forwards!important}
 .hoshi-loading-dots{position:absolute;left:50%;top:50%;display:flex;gap:10px;align-items:center;justify-content:center;transform:translate(-50%,-50%);opacity:1}
 .hoshi-loading-dots i{width:8px;height:8px;border-radius:50%;background:#fff;animation:hoshi-loading-pulse .8s ease-in-out infinite}
 .hoshi-loading-dots i:nth-child(2){animation-delay:.14s}
 .hoshi-loading-dots i:nth-child(3){animation-delay:.28s}
-.hoshi-transition-overlay.hoshi-circle-loading.is-exiting{clip-path:circle(150% at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%));animation:none!important;opacity:0!important;transition:opacity .7s ease!important}
+.hoshi-transition-overlay.hoshi-circle-loading.is-exiting{clip-path:circle(150% at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%));animation:none!important;opacity:0;transition:opacity .7s ease}
 .hoshi-transition-overlay.hoshi-circle-loading.is-exiting .hoshi-loading-dots{opacity:0;transition:opacity .2s ease}
 @keyframes hoshi-circle-expand{from{clip-path:circle(0 at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%))}to{clip-path:circle(150% at var(--hoshi-origin-x,50%) var(--hoshi-origin-y,50%))}}
 @keyframes hoshi-loading-pulse{0%,100%{opacity:.45;transform:scale(.75)}50%{opacity:1;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.hoshi-intro-screen.intro-running,.hoshi-transition-overlay.hoshi-circle-loading,.hoshi-transition-overlay.hoshi-fade-through{animation-duration:.01ms!important}.hoshi-shimmer-particle{animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.hoshi-intro-screen.intro-running,.hoshi-intro-screen.intro-running .hoshi-intro-brand{animation-duration:2.5s!important}.hoshi-transition-overlay.hoshi-circle-loading,.hoshi-transition-overlay.hoshi-fade-through{animation-duration:250ms!important}.hoshi-shimmer-particle{animation-duration:.01ms!important}}
