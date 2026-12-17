@@ -663,3 +663,33 @@ html,body,button,input,select,textarea{font-family:"Futehodo Maru Gothic","Noto 
 /* Futehodo is the primary game font across every handheld screen and control. */
 :root{--hoshi-font:"Futehodo Maru Gothic","Noto Sans JP",sans-serif;--jp:"Futehodo Maru Gothic","Noto Sans JP",sans-serif}
 html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!important;font-weight:700!important}
+
+
+/* Navigation wipes are only used between normal pages; gameplay uses a black fade. */
+.hoshi-transition-overlay{position:fixed;inset:0;z-index:10000;pointer-events:none;background:#fff;transform:translateX(100%);will-change:transform}
+.hoshi-transition-overlay.white-slide{animation:hoshi-white-slide 620ms cubic-bezier(.76,0,.24,1) forwards}
+.hoshi-transition-overlay.black-fade{background:#000;transform:none;opacity:1;animation:hoshi-black-fade 620ms ease-out forwards}
+@keyframes hoshi-white-slide{0%{transform:translateX(100%)}42%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+@keyframes hoshi-black-fade{0%{opacity:1}100%{opacity:0}}
+.intro-splash:not(.intro-started){animation:none!important;opacity:1!important;visibility:visible!important}
+.intro-splash:not(.intro-started) img{animation:none!important;opacity:0!important}
+.intro-splash.intro-started{animation:hoshi-intro-cover 6s ease-in-out forwards!important}
+.intro-splash.intro-started img{animation:hoshi-intro-mark 6s ease-in-out forwards!important}
+
+/* The gameplay and difficulty screens use white typography, never the former pink accent. */
+.play-console .screen-inner,.play-console .screen-inner *,.difficulty-console .screen-inner,.difficulty-console .screen-inner *{color:#fff!important}
+.play-console button,.play-console .pixel-button,.difficulty-console .difficulty-card,.difficulty-console .difficulty-back{background:#111!important;border:1px solid #fff!important;color:#fff!important}
+.play-console .playfield{color:#fff!important}
+.play-console .play-status-strip strong{background:#111!important;color:#fff!important;border:1px solid #fff!important}
+.play-console .judgement,.play-console .game-stats strong,.play-console .lane-keys span{color:#fff!important}
+.difficulty-console .difficulty-card:after{background:#222!important}
+.difficulty-console .difficulty-arrow{color:#fff!important}
+
+/* Leaderboard: every label, status, rank and score stays white. */
+.leaderboard-main,.leaderboard-main *{color:#fff!important}
+.leaderboard-upper .nav-link,.leaderboard-upper .nav-link.active{background:#171717!important;color:#fff!important}
+.leaderboard-upper .account-button{background:#171717!important;color:#fff!important;border:1px solid #fff!important}
+.leaderboard-title .tiny-kicker,.leaderboard-title p,.ranking-heading span,.ranking-player-copy small,.ranking-accuracy,.ranking-empty,.ranking-rank,.ranking-score,.leaderboard-back{color:#fff!important}
+.ranking-tab,.ranking-tab.active{background:#171717!important;color:#fff!important;border:1px solid #fff!important}
+.ranking-row,.ranking-row.rank-top{background:#141414!important;border-color:#444!important}
+.rank-1 .ranking-rank,.rank-2 .ranking-rank,.rank-3 .ranking-rank{color:#fff!important}
