@@ -6,7 +6,7 @@
 
   // Keep the sign-in action available even if Supabase is slow or unavailable.
   window.hoshiSignIn = function(next) {
-    const callback = new URL("./auth.html", location.href);
+    const callback = new URL(location.pathname.includes("/charts/edit") ? "../../auth.html" : "./auth.html", location.href);
     callback.searchParams.set("next", next || "index.html");
     const kiki = new URL("https://kiki.hrmnx.site/logsignin.html");
     kiki.searchParams.set("next", callback.href);
@@ -36,6 +36,21 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
   window.hoshiSupabase = client;
+  const manualForm = document.getElementById("chart-manual-signin");
+  if (manualForm) manualForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = manualForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const { error } = await client.auth.signInWithPassword({ email: document.getElementById("chart-email").value, password: document.getElementById("chart-password").value });
+      if (error) throw error;
+      await window.hoshiAuthReady;
+    } catch (error) {
+      const message = document.getElementById("chart-auth-status");
+      if (message) message.textContent = "ログインできませんでした: " + error.message;
+    } finally { button.disabled = false; }
+  });
+
 
   function safeNext() {
     const next = params.get("next") || "index.html";
