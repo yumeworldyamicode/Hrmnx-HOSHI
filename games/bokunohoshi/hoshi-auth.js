@@ -2,7 +2,7 @@
   "use strict";
   const URL="https://bftgnubawqwvpbqkldpm.supabase.co";
   const KEY="sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4";
-  const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   window.hoshiSupabase=client;
   const params=new URLSearchParams(location.search);
   function safeNext(){
@@ -52,6 +52,11 @@
     if(location.pathname.endsWith("/auth.html")&&user)location.replace(safeNext());
     return window.hoshiAuth;
   }
-  window.hoshiAuthReady=(async()=>{await acceptHandoff();return loadAuth();})().catch(error=>{console.error("HOSHI 認証エラー",error);return {user:null,profile:null,isEmployee:false};});
+  window.hoshiAuthReady=(async()=>{await acceptHandoff();return loadAuth();})().catch(error=>{
+    console.error("HOSHI 認証エラー",error);
+    const status=document.getElementById("auth-status");
+    if(status)status.textContent="ログインを確認できませんでした。KiKi でもう一度ログインしてください。";
+    return {user:null,profile:null,isEmployee:false};
+  });
   client.auth.onAuthStateChange(()=>{Promise.resolve().then(loadAuth).catch(console.error);});
 })();
