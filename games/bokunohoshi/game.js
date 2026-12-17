@@ -34,12 +34,12 @@
       uiAudioContext ||= new AudioContext();if(uiAudioContext.state==="suspended")uiAudioContext.resume();
       const ctx=uiAudioContext,now=ctx.currentTime;
       const osc=ctx.createOscillator(),gain=ctx.createGain();
-      osc.type=kind==="spark"?"sine":"triangle";
-      osc.frequency.setValueAtTime(kind==="spark"?1250:720,now);
-      osc.frequency.exponentialRampToValueAtTime(kind==="spark"?2100:420,now+.11);
-      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="spark"?.055:.045,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
+      osc.type=(kind==="spark"||kind==="golden")?"sine":"triangle";
+      osc.frequency.setValueAtTime(kind==="golden"?2050:kind==="spark"?1250:720,now);
+      osc.frequency.exponentialRampToValueAtTime(kind==="golden"?3200:kind==="spark"?2100:420,now+.11);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(kind==="golden"?.075:kind==="spark"?.055:.045,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
       osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.17);
-      if(kind==="spark"){const overtone=ctx.createOscillator(),og=ctx.createGain();overtone.type="sine";overtone.frequency.setValueAtTime(1900,now+.025);og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(.022,now+.03);og.gain.exponentialRampToValueAtTime(.0001,now+.22);overtone.connect(og);og.connect(ctx.destination);overtone.start(now);overtone.stop(now+.23);}
+      if(kind==="spark"||kind==="golden"){const overtone=ctx.createOscillator(),og=ctx.createGain();overtone.type="sine";overtone.frequency.setValueAtTime(kind==="golden"?2800:1900,now+.025);og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(.022,now+.03);og.gain.exponentialRampToValueAtTime(.0001,now+.22);overtone.connect(og);og.connect(ctx.destination);overtone.start(now);overtone.stop(now+.23);}
     }catch(error){console.debug("UI sound unavailable",error);}
   }
   document.addEventListener("click",event=>{const target=event.target.closest("button,a,[role=button]");if(target&&!target.disabled&&!target.hasAttribute("data-no-sound")){playUiSound("pop");window.setTimeout(()=>playUiSound("spark"),55);}},true);
@@ -64,11 +64,11 @@
       });
     }catch(error){console.debug("Touch shimmer unavailable",error);}
   }
-  function spawnHitParticles(clientX,clientY){
+  function spawnHitParticles(clientX,clientY,golden=false){
     const rect=field?.getBoundingClientRect();
     const x=clientX===undefined?(rect?rect.left+rect.width/2:window.innerWidth/2):clientX;
     const y=clientY===undefined?(rect?rect.bottom-60:window.innerHeight/2):clientY;
-    window.hoshiSpawnShimmer?.(x,y);
+    if(golden){for(let i=0;i<18;i++){const p=document.createElement("i");p.className="hoshi-golden-particle";p.style.left=x+"px";p.style.top=y+"px";p.style.setProperty("--gold-angle",(Math.PI*2*i/18)+"rad");document.body.append(p);setTimeout(()=>p.remove(),650);}}else window.hoshiSpawnShimmer?.(x,y);
   }
   function showView(id,transition){const current=views.find(v=>$(v)?.classList.contains("active"));if(current===id)return;const mode=transition||"black";views.forEach(v=>$(v)?.classList.toggle("active",v===id));if(mode!=="none")window.hoshiPageTransition?.(mode);window.scrollTo(0,0);if(id==="editor-view")window.dispatchEvent(new Event("hoshi-editor-visible"));}
   function fmtScore(n){return String(Math.max(0,Math.floor(n))).padStart(7,"0");}
@@ -212,13 +212,13 @@
       return;
     }
     n.done=true;n.hit=true;const grade=delta<.055?"パーフェクト":delta<.11?"グレート":"グッド";
-    score+=grade==="パーフェクト"?1000:grade==="グレート"?700:400;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
-    $("judgement").textContent=grade;playUiSound("spark");updateStats();field.querySelector('[data-note="'+n.id+'"]')?.remove();
+    score+=(grade==="パーフェクト"?1000:grade==="グレート"?700:400)*(n.golden?2:1);combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
+    $("judgement").textContent=n.golden?"ゴールデン "+grade:grade;playUiSound(n.golden?"golden":"spark");spawnHitParticles(undefined,undefined,n.golden);updateStats();field.querySelector('[data-note="'+n.id+'"]')?.remove();
   }
   function completeHold(note){
     if(!holdActive||holdActive.note!==note)return;
-    note.done=true;score+=1500;combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
-    $("judgement").textContent="ホールド成功！";playUiSound("spark");
+    note.done=true;score+=1500*(note.golden?2:1);combo++;maxCombo=Math.max(maxCombo,combo);hits++;judged++;
+    $("judgement").textContent=note.golden?"ゴールデンホールド成功！":"ホールド成功！";playUiSound(note.golden?"golden":"spark");spawnHitParticles(undefined,undefined,note.golden);
     field.querySelector('[data-note="'+note.id+'"]')?.remove();
     holdActive=null;updateStats();
   }
@@ -251,7 +251,7 @@
       if(y<-32)return;
       if(y>field.clientHeight+30){n.done=true;combo=0;judged++;$("judgement").textContent="ミス";el?.remove();updateStats();return;}
       const noteEl=el||document.createElement("div");
-      if(!el){noteEl.className="note "+n.type;noteEl.dataset.note=n.id;field.append(noteEl);}
+      if(!el){noteEl.className="note "+n.type+(n.golden?" golden":"");noteEl.dataset.note=n.id;field.append(noteEl);}
       noteEl.style.left=((n.lane+.5)*25)+"%";
       if(n.type==="hold"){
         const height=Math.max(28,(Number(n.duration)||.5)*NOTE_SPEED);
