@@ -1,17 +1,30 @@
 (() => {
   "use strict";
-  const DURATION = 2000;
-  function play() {
+  const FADE_MS = 1000;
+  function overlay(className) {
     const layer = document.createElement("div");
-    layer.className = "hoshi-transition-overlay black-fade";
+    layer.className = "hoshi-transition-overlay " + className;
     layer.setAttribute("aria-hidden", "true");
     document.body.append(layer);
-    window.setTimeout(() => layer.remove(), DURATION + 80);
+    return layer;
   }
-  window.hoshiPageTransition = play;
+  function pageFadeIn() {
+    try {
+      if (sessionStorage.getItem("hoshi-page-enter") !== "1") return;
+      sessionStorage.removeItem("hoshi-page-enter");
+    } catch (_) { return; }
+    const layer = overlay("hoshi-fade-in");
+    window.setTimeout(() => layer.remove(), FADE_MS + 100);
+  }
+  pageFadeIn();
+  window.hoshiPageTransition = () => {
+    const layer = overlay("hoshi-fade-through");
+    window.setTimeout(() => layer.remove(), 2050);
+  };
   window.hoshiNavigate = (url) => {
-    play();
-    window.setTimeout(() => window.location.assign(url), DURATION - 70);
+    try { sessionStorage.setItem("hoshi-page-enter", "1"); } catch (_) {}
+    overlay("hoshi-fade-to-black");
+    window.setTimeout(() => window.location.assign(url), FADE_MS);
   };
   document.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
