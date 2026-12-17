@@ -739,3 +739,34 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
   27%,52%{opacity:1}
   72%,100%{opacity:0}
 }
+
+
+/* Unified two-second black fade for every in-game and page transition. */
+.hoshi-transition-overlay{position:fixed!important;inset:0!important;z-index:100000!important;pointer-events:none!important;background:#000!important;opacity:1!important;animation:hoshi-black-fade-2s 2s ease-in-out forwards!important}
+@keyframes hoshi-black-fade-2s{from{opacity:1}to{opacity:0}}
+
+/* Independent intro/loading layer: it is not constrained by the dual-screen layout. */
+.hoshi-intro-screen{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:flex-start;justify-content:center;opacity:0;pointer-events:none;overflow:hidden}
+.hoshi-intro-screen.intro-running{animation:hoshi-intro-screen 7.2s ease-in-out forwards}
+.hoshi-intro-brand{position:absolute;top:24%;left:50%;width:min(52vw,250px);height:90px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;opacity:0}
+.hoshi-intro-brand img{display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) brightness(0) invert(1)}
+.hoshi-intro-wordmark{color:#fff;font-size:clamp(13px,3vw,20px);letter-spacing:.18em;text-align:center;white-space:nowrap}
+.hoshi-intro-screen.intro-running .hoshi-intro-brand{animation:hoshi-brand-reveal 1.9s ease-in-out forwards}
+.hoshi-dot-loader{position:absolute;top:26%;left:50%;display:flex;align-items:center;gap:11px;transform:translate(-50%,-50%);opacity:0}
+.hoshi-dot-loader i{display:block;width:9px;height:9px;border-radius:50%;background:#fff;animation:hoshi-dot-pulse .8s ease-in-out infinite}
+.hoshi-dot-loader i:nth-child(2){background:#f3c3f3;animation-delay:.16s}
+.hoshi-dot-loader i:nth-child(3){background:#fff;animation-delay:.32s}
+.hoshi-intro-screen.intro-loading .hoshi-dot-loader{animation:hoshi-loader-reveal 3.3s ease-in-out forwards}
+.hoshi-intro-screen.intro-ending{opacity:0;transition:opacity 2s ease-in-out}
+@keyframes hoshi-intro-screen{0%{opacity:0}27.8%{opacity:1}72.2%{opacity:1}100%{opacity:0}}
+@keyframes hoshi-brand-reveal{0%{opacity:0}22%{opacity:1}68%{opacity:1}100%{opacity:0}}
+@keyframes hoshi-loader-reveal{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes hoshi-dot-pulse{0%,100%{transform:translateY(0) scale(.72);opacity:.55}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
+
+/* Smaller game mark leaves clear space for status and score information. */
+.play-logo{width:88px!important;max-width:22%!important;max-height:38px!important;top:8px!important;right:9px!important;opacity:.9!important}
+@media(max-width:620px){.play-logo{width:68px!important;max-width:20%!important;max-height:30px!important;top:6px!important;right:7px!important}}
+
+/* Bright, sparkling hit feedback. */
+.hoshi-hit-particle{position:absolute;z-index:20;width:5px;height:5px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 7px #fff,0 0 13px #f3c3f3;transform:translate(-50%,-50%);animation:hoshi-particle-pop 420ms ease-out forwards}
+@keyframes hoshi-particle-pop{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + cos(var(--particle-angle))*30px),calc(-50% + sin(var(--particle-angle))*30px)) scale(.15)}}

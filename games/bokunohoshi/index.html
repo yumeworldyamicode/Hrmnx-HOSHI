@@ -6,15 +6,22 @@
   <meta name="theme-color" content="#000000">
   <meta name="description" content="HOSHIの音楽で遊ぶリズムゲーム、僕の星。">
   <title>☆ 僕の星 ☆</title>
-  <link rel="stylesheet" href="./style.css?v=16">
+  <link rel="stylesheet" href="./style.css?v=17">
   <link rel="preload" as="image" href="https://raw.githubusercontent.com/yumeworldyamicode/Hrmnx-Website/main/images/logo.png">
 </head>
 <body>
+  <div class="hoshi-intro-screen" id="hoshi-intro-screen" aria-hidden="true">
+    <div class="hoshi-intro-brand">
+      <img class="hoshi-intro-logo" src="https://raw.githubusercontent.com/yumeworldyamicode/Hrmnx-Website/main/images/logo.png" alt="" loading="eager" decoding="async">
+      <span class="hoshi-intro-wordmark" hidden>HRMNX ENTERTAINMENT</span>
+    </div>
+    <div class="hoshi-dot-loader" aria-label="Loading"><i></i><i></i><i></i></div>
+  </div>
 
   <main class="site-main">
     <section class="view active" id="home-view" aria-label="僕の星 ホーム">
 <div class="dual-console home-console">
-<div class="intro-splash" aria-hidden="true"><img src="https://raw.githubusercontent.com/yumeworldyamicode/Hrmnx-Website/main/images/logo.png" alt="" loading="eager" decoding="async" fetchpriority="high"></div>
+
 <section class="console-screen upper-screen" aria-label="トップスクリーン"><div class="screen-inner home-upper"><img class="game-logo" src="./game-logo.png" alt="僕の星"></div></section>
 <section class="console-screen lower-screen" aria-label="タッチスクリーン"><div class="screen-inner home-lower"><div class="home-status-row"><div class="pixel-panel score-panel"><small>ベストスコア</small><strong id="home-score" aria-live="polite">0000000</strong></div><div class="pixel-panel welcome-panel"><small>ようこそ</small><strong id="player-name">星の旅人</strong><span>さん</span></div><button class="pixel-button account-pixel" id="account-button" type="button">アカウント</button></div><div class="home-character-stage"><img class="home-bear bear-one" src="./bear-1.png" alt="くま 1" draggable="false"><div class="home-menu"><p class="menu-intro">なにをして あそぶ？</p><button class="pixel-button main-menu-button" id="open-play" type="button"><span class="button-mark">★</span><span>ゲーム スタート！</span></button><a class="pixel-button main-menu-button ranking-menu-button" href="./leaderboard.html"><span class="button-mark">♪</span><span>ランキング</span></a></div><img class="home-bear bear-two" src="./bear-2.png" alt="くま 2" draggable="false"></div><div class="bottom-screen-note">タッチして えらんでね！</div></div></section>
 </div></section>
@@ -102,7 +109,7 @@
       <p class="staff-notice" id="staff-notice">譜面の編集には Nemawashi の従業員アカウントが必要です。</p>
     </section>
   </main>
-  <script src="./page-transitions.js?v=1"></script>
+  <script src="./page-transitions.js?v=2"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.0"></script>
-  <script src="./hoshi-auth.js?v=2"></script><script src="./game.js?v=10" defer></script><script src="./chart-editor.js?v=4" defer></script>
+  <script src="./hoshi-auth.js?v=2"></script><script src="./game.js?v=11" defer></script><script src="./chart-editor.js?v=4" defer></script>
 </body></html>
