@@ -758,7 +758,7 @@ html,body,body *{font-family:"Futehodo Maru Gothic","Noto Sans JP",sans-serif!im
 .hoshi-dot-loader i:nth-child(3){background:#fff;animation-delay:.32s}
 .hoshi-intro-screen.intro-loading .hoshi-dot-loader{animation:hoshi-loader-reveal 3.3s ease-in-out forwards}
 .hoshi-intro-screen.intro-ending{opacity:0;transition:opacity 2s ease-in-out}
-@keyframes hoshi-intro-screen{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes hoshi-intro-screen{0%{opacity:0}27.8%{opacity:1}72.2%{opacity:1}100%{opacity:0}}
 @keyframes hoshi-brand-reveal{0%{opacity:0}22%{opacity:1}68%{opacity:1}100%{opacity:0}}
 @keyframes hoshi-loader-reveal{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
 @keyframes hoshi-dot-pulse{0%,100%{transform:translateY(0) scale(.72);opacity:.55}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
