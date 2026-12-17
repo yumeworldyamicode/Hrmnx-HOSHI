@@ -192,7 +192,6 @@
     const t=audio&&!audio.paused?audio.currentTime:(performance.now()-startAt)/1000;
     const candidates=notes.filter(n=>!n.done&&!n.hit&&n.lane===lane&&Math.abs(noteTime(n)-t)<.18&&(!["left","right","flick"].includes(n.type)||kind!=="miss"));
     if(!candidates.length)return;
-    spawnHitParticles((lane+.5)*field.clientWidth/4+field.getBoundingClientRect().left,field.getBoundingClientRect().bottom-60);
     const n=candidates.sort((a,b)=>Math.abs(noteTime(a)-t)-Math.abs(noteTime(b)-t))[0];
     const delta=Math.abs(noteTime(n)-t);
     if(n.type==="hold"&&kind==="down"){n.hit=true;holdActive={note:n,lane,started:t};$("judgement").textContent="ホールド";return;}
