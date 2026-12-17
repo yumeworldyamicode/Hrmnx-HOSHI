@@ -206,7 +206,7 @@
     const delta=Math.abs(noteTime(n)-t);
     if(n.type==="hold"&&kind==="down"){
       n.hit=true;
-      holdActive={note:n,lane,started:t,endsAt:t+Math.max(.15,Number(n.duration)||0)};
+      holdActive={note:n,lane,started:t,endsAt:noteTime(n)+Math.max(.15,Number(n.duration)||0)};
       $("judgement").textContent="ホールド！";
       playUiSound("spark");
       return;
